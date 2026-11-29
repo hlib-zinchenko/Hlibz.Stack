@@ -77,6 +77,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -466,6 +476,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -524,6 +544,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -590,6 +620,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -772,6 +812,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -853,6 +903,16 @@
                       "stack_1004": "#/components/schemas/TodoItemNotFoundErrorResponse"
                     }
                   }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1043,6 +1103,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }

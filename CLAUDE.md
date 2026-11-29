@@ -56,9 +56,10 @@ commit the changed OpenAPI documents; CI diffs them.
   `TimestampInterceptor` (created/updated times, and a list's `updated_at` when its items change),
   repositories, `JwtAccessTokenIssuer`, `StackDatabase.InitializeAsync` (migrate, then seed from
   `Seed:Users` when there are no users). Migrations in `Database/Migrations` (no analyzers).
-  `ConcurrencyConflictFilter`, a use case filter `AddStackInfrastructure` registers (after
-  `AddStackApplication`, so it runs inside the authorization filter), answers EF Core's
-  `DbUpdateConcurrencyException` with the ambient `ConcurrencyConflict`.
+  `AddStackInfrastructure` registers Hlibz.UseCases' concurrency conflict filter
+  (`AddConcurrencyConflictFilter`, after `AddStackApplication`, so it runs inside the
+  authorization filter), which answers EF Core's `DbUpdateConcurrencyException` with the ambient
+  `ConcurrencyConflict` and declares it for every use case.
 - **Api**: `Hlibz.MinimalApi.Endpoints` classes under `Endpoints/<Area>/`, one per route, calling
   one handler and returning its `Result<T, TError>`: `WithResultResponses()` documents the error
   set and `AddResults()` (Hlibz.OpenApi.Results) each error's body, so no `ProducesErrors`. The use case is the body where it can be; route ids plus a body record otherwise;
@@ -66,25 +67,25 @@ commit the changed OpenAPI documents; CI diffs them.
   something other than the use case's value (`ExportTodoListEndpoint`, Markdown) returns `IResult`
   and declares the use case's error set with `ProducesErrorSet<TError>()`. The `api/auth` group is
   rate limited (`AuthEndpointGroup.RateLimitPolicy`, `RateLimits:Auth:PermitLimit` a minute per
-  address; the tests raise it); `OnRejected` writes the ambient `RateLimited` with `Retry-After`. Admin groups implement
+  address; the tests raise it); `limiter.UseErrorResponses()` (Hlibz.Results.AspNetCore) writes the ambient `RateLimited` with `Retry-After`, and `AddRequestErrorResponses()` + `UseRequestErrorResponses()` answer a body or value that can't be bound with `ValidationFailed` in every environment. Admin groups implement
   `IAdminEndpointGroup` (admin document, signed-in only). Two OpenAPI documents, `stack` and
   `admin`, written to `openapi/` on build.
 - **Mcp**: static tool classes under `Tools/`, one tool per use case, ids as `Guid` parameters,
-  results unwrapped with Hlibz.Results.Mcp's `ValueOrThrow()`/`ThrowIfFailed()`. `StackTools`
-  (`WithStackTools()`) registers them in place of `WithToolsFromAssembly()`, which takes no schema
-  options: ids as `uuid` strings, then Hlibz.XmlDocs.AI's `WithXmlDocumentation()`; then
-  `DescribedRuleSchemas` writes each parameter's `IDescribedRule`s into the tool's input schema
-  (the schema transform can't see a parameter's attributes). A tool
+  results unwrapped with Hlibz.Results.Mcp's `ValueOrThrow()`/`ThrowIfFailed()`.
+  Hlibz.UseCases.Mcp's `WithUseCaseTools()` registers them in place of `WithToolsFromAssembly()`,
+  which takes no schema options: ids as `uuid` strings (`IdValueTypeOf`: every `IEntityId`), the
+  XML summaries (Hlibz.XmlDocs.AI), and each `IDescribedRule` on a type, property or the tool's
+  own parameters. A tool
   returning a DTO sets `UseStructuredContent = true`, so its output schema shows the DTOs' XML
   summaries (`McpToolSchemaTests`); parameters keep their `[Description]`s, written for agents.
   `WithToolErrors(StackGuidance.Configure)` turns a failure into `isError` with the error's
   guidance as text and `{ code, details }` (camelCase) as structured content, and writes each
-  tool's errors into its `_meta` (`hlibz/errors`, the docs page's Errors block). `Errors/`:
-  `StackGuidance`, a template per error type whose `{placeholders}` are the error's details, and
-  `UseCaseToolErrors`, the `IToolErrorSource` that gives each tool its use case's errors (the
-  handler's error set from `IUseCaseCatalog`, plus `validation_failed`/`forbidden`, and
-  `concurrency_conflict` for a tool that isn't `ReadOnly`), so the tools
-  declare none. The host doesn't start when an error has no guidance or a placeholder isn't a
+  tool's errors into its `_meta` (`hlibz/errors`, the docs page's Errors block). Each tool's
+  errors are its use case's (`IUseCaseCatalog.ErrorsOf`, through `WithUseCaseTools()`): the
+  handler's error set, `validation_failed`, and what the filters declare
+  (`AuthorizationFilter.ErrorsOf`: `unauthorized`, and `forbidden` for `[AdminOnly]`;
+  `concurrency_conflict` for every use case), so the tools declare none. `Errors/StackGuidance`
+  holds a template per error type whose `{placeholders}` are the error's details. The host doesn't start when an error has no guidance or a placeholder isn't a
   detail: a new error in a tool's error set needs guidance first; `McpToolErrorTests` start it.
   Stateless HTTP transport, so each tool call reads its own request's token.
 

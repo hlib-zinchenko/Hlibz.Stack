@@ -98,6 +98,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -200,6 +210,16 @@
           },
           "400": {
             "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -318,6 +338,16 @@
           },
           "400": {
             "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
             "content": {
               "application/json": {
                 "schema": {

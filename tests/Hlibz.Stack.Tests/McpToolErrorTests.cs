@@ -24,10 +24,10 @@ public sealed class McpToolErrorTests(StackApiFactory api) : IClassFixture<Stack
             error => Assert.False(string.IsNullOrWhiteSpace(error.GetProperty("guidance").GetString()))));
         JsonElement updateItem = Assert.Single(tools, tool => tool.GetProperty("name").GetString() == "update_todo_item");
         Assert.Equal(
-            ["stack_1003", "stack_1004", "stack_1010", "validation_failed", "concurrency_conflict"],
+            ["stack_1003", "stack_1004", "stack_1010", "validation_failed", "unauthorized", "concurrency_conflict"],
             Codes(updateItem));
         JsonElement getList = Assert.Single(tools, tool => tool.GetProperty("name").GetString() == "get_todo_list");
-        Assert.Equal(["stack_1003"], Codes(getList));
+        Assert.Equal(["stack_1003", "unauthorized", "concurrency_conflict"], Codes(getList));
     }
 
     [Fact]

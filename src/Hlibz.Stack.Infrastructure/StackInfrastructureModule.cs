@@ -45,7 +45,11 @@ public static class StackInfrastructureModule
         services.AddScoped<ITodoListRepository, TodoListRepository>();
         services.AddScoped<IUserReadRepository, UserReadRepository>();
         services.AddScoped<ITodoListReadRepository, TodoListReadRepository>();
-        services.AddUseCaseFilter<ConcurrencyConflictFilter>();
+
+        // A save that found its rows changed (an update or delete matched no row, because someone
+        // deleted it meanwhile) is the ambient ConcurrencyConflict. EF Core stays here: the
+        // handlers only call IUnitOfWork.SaveChangesAsync.
+        services.AddConcurrencyConflictFilter(static exception => exception is DbUpdateConcurrencyException);
 
         services.AddOptions<SeedOptions>().BindConfiguration(SeedOptions.SectionName);
         services.AddOptions<JwtOptions>()

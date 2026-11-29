@@ -10,7 +10,9 @@ public static class StackApplicationModule
 {
     /// <summary>
     /// Registers every use case handler wrapped in its pipeline: validation, the authorization
-    /// filter (<see cref="AnonymousAttribute"/>, <see cref="AdminOnlyAttribute"/>), the handler.
+    /// filter (<see cref="AnonymousAttribute"/>, <see cref="AdminOnlyAttribute"/>, declaring the
+    /// <see cref="Unauthorized"/> and <see cref="Forbidden"/> it can answer with, so both hosts
+    /// document them), the handler.
     /// The host registers <see cref="ICurrentUser"/>; the infrastructure, the repositories and
     /// <see cref="IAccessTokenIssuer"/>.
     /// </summary>
@@ -23,7 +25,7 @@ public static class StackApplicationModule
         services.AddScoped<ICallerResolver, CallerResolver>();
         services.AddScoped<TodoListAccess>();
         services.AddUseCases([typeof(StackApplicationModule).Assembly]);
-        services.AddUseCaseFilter<AuthorizationFilter>();
+        services.AddUseCaseFilter<AuthorizationFilter>(AuthorizationFilter.ErrorsOf);
         return services;
     }
 }

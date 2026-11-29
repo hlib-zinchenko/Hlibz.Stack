@@ -53,6 +53,34 @@ public sealed class AmbientErrorTests(StackApiFactory factory) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Create_WithABodyThatIsNotJson_IsValidationFailedKeyedByBody()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+        using StringContent content = new("{ not json", System.Text.Encoding.UTF8, "application/json");
+
+        using HttpResponseMessage response = await user.Http.PostAsync(
+            new Uri("api/todo-lists", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("validation_failed", body.GetProperty("code").GetString());
+        Assert.True(body.GetProperty("validation_errors").TryGetProperty("body", out _));
+    }
+
+    [Fact]
+    public async Task Create_WithAValueOfTheWrongType_IsValidationFailedKeyedByItsPath()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+
+        (HttpStatusCode status, JsonElement body) = await user.SendAsync(
+            HttpMethod.Post, "api/todo-lists", new { title = 42 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal("validation_failed", body.GetProperty("code").GetString());
+        Assert.True(body.GetProperty("validation_errors").TryGetProperty("title", out _));
+    }
+
+    [Fact]
     public async Task LogIn_BeyondTheRateLimit_IsRateLimitedWithRetryAfter()
     {
         await using WebApplicationFactory<Program> limited = factory.WithWebHostBuilder(builder =>

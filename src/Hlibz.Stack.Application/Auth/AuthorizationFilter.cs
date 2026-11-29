@@ -8,6 +8,24 @@ namespace Hlibz.Stack.Application.Auth;
 /// <param name="callers">Finds the caller.</param>
 internal sealed class AuthorizationFilter(ICallerResolver callers) : IUseCaseFilter
 {
+    /// <summary>
+    /// The errors the filter can answer a use case with: none for an anonymous one,
+    /// <see cref="Unauthorized"/> for the rest, and <see cref="Forbidden"/> too for an admin-only one.
+    /// </summary>
+    /// <param name="useCase">The use case.</param>
+    /// <returns>The error types.</returns>
+    public static IEnumerable<Type> ErrorsOf(UseCaseDescriptor useCase)
+    {
+        if (useCase.UseCaseType.IsDefined(typeof(AnonymousAttribute), inherit: false))
+        {
+            return [];
+        }
+
+        return useCase.UseCaseType.IsDefined(typeof(AdminOnlyAttribute), inherit: false)
+            ? [typeof(Unauthorized), typeof(Forbidden)]
+            : [typeof(Unauthorized)];
+    }
+
     public async ValueTask<Result> InvokeAsync(UseCaseContext context, UseCaseFilterDelegate next)
     {
         if (context.UseCaseType.IsDefined(typeof(AnonymousAttribute), inherit: false))

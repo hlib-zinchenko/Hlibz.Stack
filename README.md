@@ -23,10 +23,11 @@ Hlibz.Stack.Mcp             MCP: the same use cases as tools, a docs page      h
 | [Hlibz.Paging](https://www.nuget.org/packages/Hlibz.Paging) (+ `.EntityFrameworkCore`) | Application, Infrastructure | `[Sortable]` DTOs, sort strings checked by the use case through `[SortableBy]`, `PaginateAsync` |
 | [Hlibz.EntityFrameworkCore.ModelRules](https://www.nuget.org/packages/Hlibz.EntityFrameworkCore.ModelRules) | Infrastructure | snake_case, max lengths, enums as strings, no shadow properties; a test verifies the model |
 | [Hlibz.MinimalApi.Endpoints](https://www.nuget.org/packages/Hlibz.MinimalApi.Endpoints) | Api | One class per endpoint, groups, the auth gate's `401`/`403` and the rate limiter's `429` documented |
-| [Hlibz.Results.AspNetCore](https://www.nuget.org/packages/Hlibz.Results.AspNetCore) | Api | `Result` → HTTP, one `ErrorResponse` body for every failure (the rate limiter's too), each endpoint's declared errors documented from its handler's error set, or from `ProducesErrorSet` where the endpoint sends a file |
+| [Hlibz.Results.AspNetCore](https://www.nuget.org/packages/Hlibz.Results.AspNetCore) | Api | `Result` → HTTP, one `ErrorResponse` body for every failure (the rate limiter's and an unbindable body's too), each endpoint's declared errors documented from its handler's error set, or from `ProducesErrorSet` where the endpoint sends a file |
 | [Hlibz.OpenApi.AspNetCore](https://www.nuget.org/packages/Hlibz.OpenApi.AspNetCore) + [Hlibz.OpenApi.UseCases](https://www.nuget.org/packages/Hlibz.OpenApi.UseCases) + [Hlibz.OpenApi.Paging](https://www.nuget.org/packages/Hlibz.OpenApi.Paging) + [Hlibz.OpenApi.Results](https://www.nuget.org/packages/Hlibz.OpenApi.Results) | Api | Strongly-typed ids as `uuid` components, XML docs, bearer security, the use cases' rules and `400`s, what each sort string sorts by and its default, each declared error's own body (its code and details; a `oneOf` where a status has two, with the ambient errors sent with that status) |
 | [Hlibz.Redoc.AspNetCore](https://www.nuget.org/packages/Hlibz.Redoc.AspNetCore) | Api | ReDoc at `/api-docs`, an app and an admin document |
 | [Hlibz.Results.Mcp](https://www.nuget.org/packages/Hlibz.Results.Mcp) | Mcp | A failed tool returns `isError` with guidance (what to do next) and `{ code, details }`; each tool lists its errors in `_meta`; the host doesn't start while an error has no guidance |
+| [Hlibz.UseCases.Mcp](https://www.nuget.org/packages/Hlibz.UseCases.Mcp) | Mcp | Registers the tools with the API's schemas: ids as `uuid`, the DTOs' XML summaries, the use cases' rules (`[SingleLine]`) on the tools' parameters too, and each tool's errors from the use case it runs (its error set, validation, the filters' declared errors) |
 | [Hlibz.XmlDocs.AI](https://www.nuget.org/packages/Hlibz.XmlDocs.AI) | Mcp | The tools' output schemas described by the DTOs' XML summaries, in the same words as the OpenAPI documents (Hlibz.OpenApi reads them with the same Hlibz.XmlDocs) |
 | [Hlibz.McpDocs.AspNetCore](https://www.nuget.org/packages/Hlibz.McpDocs.AspNetCore) | Mcp | The MCP server's docs page at `/mcp-docs`, with each tool's errors and their guidance |
 | [Hlibz.TypeRules.Analyzers](https://www.nuget.org/packages/Hlibz.TypeRules.Analyzers) | everywhere | Endpoints, handlers, use cases, entities and ids keep their shapes (`.editorconfig`) |
@@ -65,7 +66,7 @@ Delete `.data/stack.db` to start over.
 ```text
 HTTP endpoint ─┐                                    ┌─ validation (DataAnnotations) → ValidationFailed
                ├─ I<UseCase>Handler.HandleAsync ────┼─ AuthorizationFilter → Unauthorized, Forbidden
-MCP tool ──────┘                                    ├─ ConcurrencyConflictFilter → ConcurrencyConflict
+MCP tool ──────┘                                    ├─ concurrency conflict filter → ConcurrencyConflict
                                                     └─ the handler → Result<T, TError>
 ```
 
@@ -76,9 +77,13 @@ from the database on each call, not from the token, so a role change applies at 
 A use case's errors are its own: `UpdateTodoItemError(TodoListNotFound, TodoItemNotFound)` is
 what its handler may fail with, and the compiler holds it to that. The layers around it add the
 ambient errors (`validation_failed`, `unauthorized`, `forbidden`, and `concurrency_conflict` when
-a save finds its rows changed meanwhile: `ConcurrencyConflictFilter` in Infrastructure turns EF
-Core's `DbUpdateConcurrencyException` into it, so no handler knows EF Core). The Api's rate
-limiter adds `rate_limited` before any use case runs. Each error carries the data a
+a save finds its rows changed meanwhile: Infrastructure registers Hlibz.UseCases'
+`AddConcurrencyConflictFilter`, which turns EF Core's `DbUpdateConcurrencyException` into it, so
+no handler knows EF Core). Each filter declares what it adds, so both hosts document it: a `409`
+on every operation, `unauthorized` and `forbidden` on each tool that can get them. The Api's rate
+limiter adds `rate_limited` before any use case runs, and a body that can't be bound is
+`validation_failed` keyed by its JSON path (Hlibz.Results.AspNetCore's
+`UseRequestErrorResponses()`). Each error carries the data a
 client acts on (`TodoListNotFound` its `todo_list_id`), and its message is for logs, not for end
 users: clients branch on the code.
 
@@ -117,7 +122,7 @@ visible to you … Call list_todo_lists to find the list's id.`), and `{ code, d
 its `_meta` under `hlibz/errors` (Hlibz.Results.Mcp); the docs page at `/mcp-docs` lists them on
 each tool under **Errors**, and `catalog.md` as a table. The guidance texts are the host's own
 (`Errors/StackGuidance.cs`), and each tool's errors come from the use case it runs
-(`Errors/UseCaseToolErrors.cs`).
+(Hlibz.UseCases.Mcp's `WithUseCaseTools()`).
 
 ## Working on it
 
@@ -154,15 +159,14 @@ What this repository is for: places where the packages don't yet fit together sm
   `[Description]`. Microsoft.Extensions.AI would write `[MaxLength]` on a parameter as `maxLength`
   itself, but its `TransformSchemaNode` gets no attribute provider for a parameter's schema, so a
   custom `IDescribedRule` is written into the input schema after the tool is made
-  (`DescribedRuleSchemas`). Hlibz.UseCases names MCP input schemas as a target for
-  `IDescribedRule`; no package writes them yet.
+  (Hlibz.UseCases.Mcp does it).
 - **Validation keys follow the use case, not the request.** Adding an item sends `{ title }` (the
   tool's argument is `title` too), but validation runs on `AddTodoItemCommand(TodoListId, Item)`,
   so a bad title comes back under `item.title`, over HTTP and over MCP.
-- **Tools are registered by hand.** The MCP SDK's `WithToolsFromAssembly()` takes no schema
-  options, so `StackTools` registers each tool with `McpServerTool.Create` to describe its schemas
-  from XML summaries; it also writes strongly-typed ids as `uuid` strings, which
-  Microsoft.Extensions.AI can't see through their JSON converter.
+- **Tools are registered by Hlibz.UseCases.Mcp.** The MCP SDK's `WithToolsFromAssembly()` takes no
+  schema options, so `WithUseCaseTools()` registers each tool with `McpServerTool.Create` to
+  describe its schemas from XML summaries; it also writes strongly-typed ids as `uuid` strings,
+  which Microsoft.Extensions.AI can't see through their JSON converter.
 - **A tool's errors come from reflection over the tools.** MCP's `McpServerTool` doesn't expose the
   method, so `UseCaseToolErrors` finds each tool's method by name to match its handler parameter
   to a use case. Generic enough for a Hlibz.UseCases + MCP package, once a second app needs it.

@@ -4,11 +4,13 @@
 using Hlibz.McpDocs.AspNetCore;
 using Hlibz.Stack.Application;
 using Hlibz.Stack.Application.Auth;
+using Hlibz.Stack.Core.Entities;
 using Hlibz.Stack.Infrastructure;
 using Hlibz.Stack.Infrastructure.Auth;
 using Hlibz.Stack.Infrastructure.Database;
 using Hlibz.Stack.Mcp;
 using Hlibz.Stack.Mcp.Errors;
+using Hlibz.UseCases.Mcp;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
@@ -40,16 +42,20 @@ builder.Services
             "Todo lists. list_todo_lists first to find a list's id; admins also have the admin_ tools.";
     })
     .WithHttpTransport(options => options.Stateless = true)
-    .WithStackTools()
-    .WithToolErrors(StackGuidance.Configure);
 
-// Tools/ registered with output schemas described by the DTOs' XML summaries, as in the Api's
-// OpenAPI documents (StackTools.cs, Hlibz.XmlDocs.AI).
-// A failed tool says what to do next (Errors/StackGuidance.cs), and each tool lists the errors it
-// can return, with that guidance, in its _meta, which the docs page lists under Errors
-// (Hlibz.Results.Mcp). The errors come from the use case each tool runs; the host doesn't start
-// while one has no guidance.
-builder.Services.AddSingleton<IToolErrorSource, UseCaseToolErrors>();
+    // Tools/, with schemas described as the Api's OpenAPI documents describe the same types
+    // (Hlibz.UseCases.Mcp): ids as uuid strings, the DTOs' XML summaries, the use cases' rules
+    // ([SingleLine]) on the tools' own parameters too. Each tool lists the errors of the use case
+    // it runs: its error set, validation, and the filters' Unauthorized, Forbidden and
+    // ConcurrencyConflict.
+    .WithUseCaseTools(
+        [typeof(Program).Assembly],
+        tools => tools.IdValueTypeOf = static type => typeof(IEntityId).IsAssignableFrom(type) ? typeof(Guid) : null)
+
+    // A failed tool says what to do next (Errors/StackGuidance.cs), and the errors, with that
+    // guidance, are in each tool's _meta, which the docs page lists under Errors
+    // (Hlibz.Results.Mcp). The host doesn't start while one has no guidance.
+    .WithToolErrors(StackGuidance.Configure);
 
 WebApplication app = builder.Build();
 await StackDatabase.InitializeAsync(app.Services);

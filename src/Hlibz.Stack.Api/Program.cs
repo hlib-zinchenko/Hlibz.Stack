@@ -1,8 +1,6 @@
 // The Hlibz stack's HTTP host. The use cases (Hlibz.Stack.Application) hold every rule; this app
 // binds HTTP to them, sends their Results, and documents what they check.
 // Run it and open http://localhost:5400/api-docs.
-using System.Globalization;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -52,28 +50,20 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // the auth gate's. Each declared error is documented with its own code and details (AddResults).
 builder.Services.AddResultErrorResponses();
 
+// A request body or value an endpoint can't bind is the ambient ValidationFailed, 400
+// validation_failed keyed by its JSON path, in every environment (ASP.NET Core throws on one only
+// in Development, and sends an empty 400 elsewhere).
+builder.Services.AddRequestErrorResponses();
+
 // Logging in and signing up are limited per client address (RateLimits:Auth:PermitLimit calls a
 // minute). A call turned away gets the ambient RateLimited, 429 rate_limited, in the same body as
 // any other error, with Retry-After.
 int authPermitLimit = builder.Configuration.GetValue("RateLimits:Auth:PermitLimit", 10);
-builder.Services.AddRateLimiter(limiter =>
-{
-    limiter.AddPolicy(AuthEndpointGroup.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+builder.Services.AddRateLimiter(limiter => limiter
+    .UseErrorResponses()
+    .AddPolicy(AuthEndpointGroup.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = authPermitLimit, Window = TimeSpan.FromMinutes(1) }));
-    limiter.OnRejected = (context, cancellationToken) =>
-    {
-        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))
-        {
-            context.HttpContext.Response.Headers.RetryAfter =
-                ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-        }
-
-        return new ValueTask(context.HttpContext.Response.WriteErrorAsync(
-            Result.Failure(new RateLimited()),
-            cancellationToken));
-    };
-});
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = authPermitLimit, Window = TimeSpan.FromMinutes(1) })));
 
 // One document for the app, one for the admin endpoints; Microsoft.AspNetCore.OpenApi builds a
 // document again on every request, so it's cached.
@@ -85,12 +75,13 @@ foreach (string document in StackDocuments.All)
 
 WebApplication app = builder.Build();
 
-// The build-time OpenAPI tool (GetDocument.Insider) starts the app without a database.
-if (Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
+// The build-time OpenAPI tool runs the app without a database.
+if (!OpenApiDocumentGeneration.IsRunning)
 {
     await StackDatabase.InitializeAsync(app.Services);
 }
 
+app.UseRequestErrorResponses();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
