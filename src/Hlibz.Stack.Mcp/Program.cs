@@ -1,8 +1,6 @@
 // The Hlibz stack's MCP host: the use cases the Api serves, as MCP tools.
 // Run it and open http://localhost:5401/mcp-docs; connect a client to http://localhost:5401/mcp
 // with the access token from the Api's POST api/auth/login.
-using System.Reflection;
-
 using Hlibz.McpDocs.AspNetCore;
 using Hlibz.Stack.Application;
 using Hlibz.Stack.Application.Auth;
@@ -42,9 +40,11 @@ builder.Services
             "Todo lists. list_todo_lists first to find a list's id; admins also have the admin_ tools.";
     })
     .WithHttpTransport(options => options.Stateless = true)
-    .WithToolsFromAssembly(Assembly.GetExecutingAssembly())
+    .WithStackTools()
     .WithToolErrors(StackGuidance.Configure);
 
+// Tools/ registered with output schemas described by the DTOs' XML summaries, as in the Api's
+// OpenAPI documents (StackTools.cs, Hlibz.XmlDocs.AI).
 // A failed tool says what to do next (Errors/StackGuidance.cs), and each tool lists the errors it
 // can return, with that guidance, in its _meta, which the docs page lists under Errors
 // (Hlibz.Results.Mcp). The errors come from the use case each tool runs; the host doesn't start

@@ -41,7 +41,9 @@ commit the changed OpenAPI documents; CI diffs them.
   `[AdminOnly]` needs an admin; `AuthorizationFilter` enforces both, reading the role from the
   database through `ICallerResolver`, and fails with the ambient `Unauthorized`/`Forbidden`. A list
   owner or an admin may manage a list (`Caller.CanManage`); for anyone else it's `TodoListNotFound`
-  (`404 stack_1003`). List queries take `Page`, `PerPage` (`[Range(1, 100)]`)
+  (`404 stack_1003`). A custom validation attribute lives in `Validation/` and implements
+  `IDescribedRule` (`[SingleLine]`: a `pattern` and a sentence), so the OpenAPI documents publish
+  it; a tool parameter that takes the same value carries it too. List queries take `Page`, `PerPage` (`[Range(1, 100)]`)
   and `Sort` (Hlibz.Paging's `[SortableBy(typeof(Dto), NamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]`);
   handlers parse sorting with `SortableDto.For<TDto>().Parse(sort)`.
   Errors are `[Error("stack_10xx", ...)]` sealed records with the data a client acts on (ids),
@@ -68,7 +70,13 @@ commit the changed OpenAPI documents; CI diffs them.
   `IAdminEndpointGroup` (admin document, signed-in only). Two OpenAPI documents, `stack` and
   `admin`, written to `openapi/` on build.
 - **Mcp**: static tool classes under `Tools/`, one tool per use case, ids as `Guid` parameters,
-  results unwrapped with Hlibz.Results.Mcp's `ValueOrThrow()`/`ThrowIfFailed()`.
+  results unwrapped with Hlibz.Results.Mcp's `ValueOrThrow()`/`ThrowIfFailed()`. `StackTools`
+  (`WithStackTools()`) registers them in place of `WithToolsFromAssembly()`, which takes no schema
+  options: ids as `uuid` strings, then Hlibz.XmlDocs.AI's `WithXmlDocumentation()`; then
+  `DescribedRuleSchemas` writes each parameter's `IDescribedRule`s into the tool's input schema
+  (the schema transform can't see a parameter's attributes). A tool
+  returning a DTO sets `UseStructuredContent = true`, so its output schema shows the DTOs' XML
+  summaries (`McpToolSchemaTests`); parameters keep their `[Description]`s, written for agents.
   `WithToolErrors(StackGuidance.Configure)` turns a failure into `isError` with the error's
   guidance as text and `{ code, details }` (camelCase) as structured content, and writes each
   tool's errors into its `_meta` (`hlibz/errors`, the docs page's Errors block). `Errors/`:
@@ -83,8 +91,8 @@ commit the changed OpenAPI documents; CI diffs them.
 ## Packages
 
 The Hlibz .NET 11 majors (Hlibz.Results 3, Hlibz.UseCases 2, Hlibz.OpenApi 2,
-Hlibz.MinimalApi.Endpoints 2) and Hlibz.McpDocs.AspNetCore 0.3 are previews on nuget.org; move
-to each stable release when it ships.
+Hlibz.MinimalApi.Endpoints 2), Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1 are previews on
+nuget.org; move to each stable release when it ships.
 
 ## Code style
 

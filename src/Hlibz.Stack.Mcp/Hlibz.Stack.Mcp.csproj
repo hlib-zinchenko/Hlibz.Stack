@@ -12,9 +12,18 @@
   <ItemGroup>
     <PackageReference Include="Hlibz.McpDocs.AspNetCore" />
     <PackageReference Include="Hlibz.Results.Mcp" />
+    <PackageReference Include="Hlibz.XmlDocs.AI" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
   </ItemGroup>
+
+  <!--
+      The output schemas are described by XML summaries (Hlibz.XmlDocs.AI), Hlibz.Paging's
+      PagedData included: its XML file is copied next to its DLL.
+  -->
+  <PropertyGroup>
+    <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
+  </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Hlibz.Stack.Tests" />

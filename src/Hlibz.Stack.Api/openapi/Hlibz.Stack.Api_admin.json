@@ -608,9 +608,8 @@
         "type": "object",
         "properties": {
           "user_id": {
-            "type": "string",
-            "description": "The id of a user.",
-            "format": "uuid"
+            "description": "The user's id.",
+            "$ref": "#/components/schemas/UserId"
           }
         },
         "description": "No user has the id."
@@ -662,7 +661,7 @@
           {
             "required": [
               "code",
-              "validationErrors"
+              "validation_errors"
             ],
             "type": "object",
             "properties": {

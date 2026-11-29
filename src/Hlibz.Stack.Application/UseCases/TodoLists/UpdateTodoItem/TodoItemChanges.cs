@@ -5,7 +5,7 @@ namespace Hlibz.Stack.Application.UseCases.TodoLists.UpdateTodoItem;
 /// <param name="IsDone">Whether it's done.</param>
 [RuleSummary("Set title, is_done, or both.")]
 public sealed record TodoItemChanges(
-    [MaxLength(TodoItem.TitleMaxLength)] string? Title = null,
+    [MaxLength(TodoItem.TitleMaxLength), SingleLine] string? Title = null,
     bool? IsDone = null) : IValidatableObject
 {
     /// <inheritdoc/>

@@ -97,6 +97,22 @@ public sealed class TodoListTests(StackApiFactory factory) : IClassFixture<Stack
     }
 
     [Fact]
+    public async Task AddItem_WithALineBreak_FailsValidationOnTheUseCasesPath()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+        string listId = await CreateListAsync(user, "Groceries");
+
+        (HttpStatusCode status, JsonElement body) = await user.SendAsync(
+            HttpMethod.Post, $"api/todo-lists/{listId}/items", new { title = "Buy\nmilk" });
+
+        // The body is { title }, but validation runs on the use case, AddTodoItemCommand(TodoListId, Item).
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal(
+            "The Title field must be one line, with no line breaks.",
+            body.GetProperty("validation_errors").GetProperty("item.title")[0].GetString());
+    }
+
+    [Fact]
     public async Task List_WithAnUnknownSort_FailsValidationOnSort()
     {
         StackClient user = await StackClient.SignUpAsync(factory);

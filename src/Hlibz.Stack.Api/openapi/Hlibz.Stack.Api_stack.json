@@ -1107,8 +1107,12 @@
         "properties": {
           "title": {
             "maxLength": 100,
+            "pattern": "^[^\\r\\n]*$",
             "type": "string",
-            "description": "The list's title."
+            "description": "The list's title.\n\nOne line: no line breaks.",
+            "x-rules": [
+              "One line: no line breaks."
+            ]
           }
         },
         "description": "Creates an empty todo list for the signed-in user."
@@ -1217,8 +1221,12 @@
         "properties": {
           "title": {
             "maxLength": 200,
+            "pattern": "^[^\\r\\n]*$",
             "type": "string",
-            "description": "What's to be done."
+            "description": "What's to be done.\n\nOne line: no line breaks.",
+            "x-rules": [
+              "One line: no line breaks."
+            ]
           }
         },
         "description": "An item to add to a todo list."
@@ -1340,11 +1348,15 @@
         "properties": {
           "title": {
             "maxLength": 200,
+            "pattern": "^[^\\r\\n]*$",
             "type": [
               "null",
               "string"
             ],
-            "description": "What's to be done."
+            "description": "What's to be done.\n\nOne line: no line breaks.",
+            "x-rules": [
+              "One line: no line breaks."
+            ]
           },
           "is_done": {
             "type": [
@@ -1413,9 +1425,8 @@
         "type": "object",
         "properties": {
           "item_id": {
-            "type": "string",
-            "description": "The id of an item on a todo list.",
-            "format": "uuid"
+            "description": "The item's id.",
+            "$ref": "#/components/schemas/TodoItemId"
           }
         },
         "description": "The todo list has no item with the id."
@@ -1453,9 +1464,8 @@
         "type": "object",
         "properties": {
           "item_id": {
-            "type": "string",
-            "description": "The id of an item on a todo list.",
-            "format": "uuid"
+            "description": "The id of the item that has it.",
+            "$ref": "#/components/schemas/TodoItemId"
           }
         },
         "description": "The todo list already has an item with the title."
@@ -1494,8 +1504,12 @@
         "properties": {
           "title": {
             "maxLength": 100,
+            "pattern": "^[^\\r\\n]*$",
             "type": "string",
-            "description": "The title."
+            "description": "The title.\n\nOne line: no line breaks.",
+            "x-rules": [
+              "One line: no line breaks."
+            ]
           }
         },
         "description": "A todo list's new title."
@@ -1704,9 +1718,8 @@
         "type": "object",
         "properties": {
           "todo_list_id": {
-            "type": "string",
-            "description": "The id of a todo list.",
-            "format": "uuid"
+            "description": "The list's id.",
+            "$ref": "#/components/schemas/TodoListId"
           }
         },
         "description": "No todo list with the id is visible to the caller: someone else's list is not found either."
@@ -1744,9 +1757,8 @@
         "type": "object",
         "properties": {
           "todo_list_id": {
-            "type": "string",
-            "description": "The id of a todo list.",
-            "format": "uuid"
+            "description": "The id of the list that has it.",
+            "$ref": "#/components/schemas/TodoListId"
           }
         },
         "description": "The list's owner already has a todo list with the title."
@@ -1845,9 +1857,8 @@
         "type": "object",
         "properties": {
           "user_id": {
-            "type": "string",
-            "description": "The id of a user.",
-            "format": "uuid"
+            "description": "The user's id.",
+            "$ref": "#/components/schemas/UserId"
           }
         },
         "description": "No user has the id."

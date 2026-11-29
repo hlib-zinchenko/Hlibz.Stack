@@ -7,7 +7,7 @@ namespace Hlibz.Stack.Mcp.Tools;
 [McpServerToolType]
 internal static class AccountTools
 {
-    [McpServerTool(Name = "get_me", Title = "Who am I", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "get_me", Title = "Who am I", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Gets the signed-in user: id, email, name and role.")]
     public static async Task<UserDto> GetMeAsync(
         IGetCurrentUserQueryHandler handler,

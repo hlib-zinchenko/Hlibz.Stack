@@ -18,7 +18,7 @@ Hlibz.Stack.Mcp             MCP: the same use cases as tools, a docs page      h
 
 | Package | Where | What it does here |
 |---|---|---|
-| [Hlibz.UseCases](https://www.nuget.org/packages/Hlibz.UseCases) | Application | Use case contracts, handlers registered without scanning, a pipeline that validates DataAnnotations and runs the authorization filter in both hosts |
+| [Hlibz.UseCases](https://www.nuget.org/packages/Hlibz.UseCases) | Application | Use case contracts, handlers registered without scanning, a pipeline that validates DataAnnotations and runs the authorization filter in both hosts; a custom rule (`[SingleLine]`, no line breaks in a title) describes itself as a `pattern` and a sentence, in the OpenAPI documents and the tools' input schemas |
 | [Hlibz.Results](https://www.nuget.org/packages/Hlibz.Results) | Core, Application | Every use case returns a `Result`; one that can fail declares how as an error set, `Result<T, TError>` with `TError` a `union` of error records (`stack_10xx`), next to the use case |
 | [Hlibz.Paging](https://www.nuget.org/packages/Hlibz.Paging) (+ `.EntityFrameworkCore`) | Application, Infrastructure | `[Sortable]` DTOs, sort strings checked by the use case through `[SortableBy]`, `PaginateAsync` |
 | [Hlibz.EntityFrameworkCore.ModelRules](https://www.nuget.org/packages/Hlibz.EntityFrameworkCore.ModelRules) | Infrastructure | snake_case, max lengths, enums as strings, no shadow properties; a test verifies the model |
@@ -27,6 +27,7 @@ Hlibz.Stack.Mcp             MCP: the same use cases as tools, a docs page      h
 | [Hlibz.OpenApi.AspNetCore](https://www.nuget.org/packages/Hlibz.OpenApi.AspNetCore) + [Hlibz.OpenApi.UseCases](https://www.nuget.org/packages/Hlibz.OpenApi.UseCases) + [Hlibz.OpenApi.Paging](https://www.nuget.org/packages/Hlibz.OpenApi.Paging) + [Hlibz.OpenApi.Results](https://www.nuget.org/packages/Hlibz.OpenApi.Results) | Api | Strongly-typed ids as `uuid` components, XML docs, bearer security, the use cases' rules and `400`s, what each sort string sorts by and its default, each declared error's own body (its code and details; a `oneOf` where a status has two, with the ambient errors sent with that status) |
 | [Hlibz.Redoc.AspNetCore](https://www.nuget.org/packages/Hlibz.Redoc.AspNetCore) | Api | ReDoc at `/api-docs`, an app and an admin document |
 | [Hlibz.Results.Mcp](https://www.nuget.org/packages/Hlibz.Results.Mcp) | Mcp | A failed tool returns `isError` with guidance (what to do next) and `{ code, details }`; each tool lists its errors in `_meta`; the host doesn't start while an error has no guidance |
+| [Hlibz.XmlDocs.AI](https://www.nuget.org/packages/Hlibz.XmlDocs.AI) | Mcp | The tools' output schemas described by the DTOs' XML summaries, in the same words as the OpenAPI documents (Hlibz.OpenApi reads them with the same Hlibz.XmlDocs) |
 | [Hlibz.McpDocs.AspNetCore](https://www.nuget.org/packages/Hlibz.McpDocs.AspNetCore) | Mcp | The MCP server's docs page at `/mcp-docs`, with each tool's errors and their guidance |
 | [Hlibz.TypeRules.Analyzers](https://www.nuget.org/packages/Hlibz.TypeRules.Analyzers) | everywhere | Endpoints, handlers, use cases, entities and ids keep their shapes (`.editorconfig`) |
 
@@ -34,7 +35,7 @@ Hlibz.Stack.Mcp             MCP: the same use cases as tools, a docs page      h
 
 Requires the .NET 11 SDK; the Hlibz packages are previews on nuget.org (the .NET 11 majors:
 Hlibz.Results 3 with Hlibz.Results.Mcp, Hlibz.UseCases 2, Hlibz.OpenApi 2,
-Hlibz.MinimalApi.Endpoints 2; and Hlibz.McpDocs.AspNetCore 0.3). Each host migrates the SQLite database (`.data/stack.db`, shared by
+Hlibz.MinimalApi.Endpoints 2; Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1). Each host migrates the SQLite database (`.data/stack.db`, shared by
 both) when it starts, and seeds two users in Development:
 
 | Email | Password | Role |
@@ -148,6 +149,20 @@ What this repository is for: places where the packages don't yet fit together sm
 - **MCP tools can't return a `Result`.** The MCP SDK serializes a tool's return value before any
   filter sees it, so every tool unwraps with `ValueOrThrow()` and the failure travels as an
   exception (Hlibz.Results.Mcp's filter catches it).
+- **A tool repeats its use case's rules.** Tools take plain arguments, not the use case, so each
+  `title` parameter carries `[SingleLine]` again and says "up to 100 characters" in its
+  `[Description]`. Microsoft.Extensions.AI would write `[MaxLength]` on a parameter as `maxLength`
+  itself, but its `TransformSchemaNode` gets no attribute provider for a parameter's schema, so a
+  custom `IDescribedRule` is written into the input schema after the tool is made
+  (`DescribedRuleSchemas`). Hlibz.UseCases names MCP input schemas as a target for
+  `IDescribedRule`; no package writes them yet.
+- **Validation keys follow the use case, not the request.** Adding an item sends `{ title }` (the
+  tool's argument is `title` too), but validation runs on `AddTodoItemCommand(TodoListId, Item)`,
+  so a bad title comes back under `item.title`, over HTTP and over MCP.
+- **Tools are registered by hand.** The MCP SDK's `WithToolsFromAssembly()` takes no schema
+  options, so `StackTools` registers each tool with `McpServerTool.Create` to describe its schemas
+  from XML summaries; it also writes strongly-typed ids as `uuid` strings, which
+  Microsoft.Extensions.AI can't see through their JSON converter.
 - **A tool's errors come from reflection over the tools.** MCP's `McpServerTool` doesn't expose the
   method, so `UseCaseToolErrors` finds each tool's method by name to match its handler parameter
   to a use case. Generic enough for a Hlibz.UseCases + MCP package, once a second app needs it.

@@ -5,7 +5,8 @@ namespace Hlibz.Stack.Tests;
 
 /// <summary>
 /// What the OpenAPI documents say about errors: each declared error with its own body, the ambient
-/// errors sent with the same status code beside them, and a code on every body.
+/// errors sent with the same status code beside them, and a code on every body; and about a custom
+/// rule (<c>[SingleLine]</c>), which describes itself.
 /// </summary>
 public sealed class OpenApiDocumentTests(StackApiFactory factory) : IClassFixture<StackApiFactory>
 {
@@ -17,6 +18,19 @@ public sealed class OpenApiDocumentTests(StackApiFactory factory) : IClassFixtur
         JsonElement error = document.GetProperty("components").GetProperty("schemas").GetProperty("ErrorResponse");
         Assert.Equal("string", error.GetProperty("properties").GetProperty("code").GetProperty("type").GetString());
         Assert.Contains("code", error.GetProperty("required").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    [Fact]
+    public async Task Title_WithACustomRule_HasItsPatternAndSentence()
+    {
+        JsonElement document = await DocumentAsync("stack");
+
+        JsonElement title = document.GetProperty("components").GetProperty("schemas").GetProperty("NewTodoItem")
+            .GetProperty("properties").GetProperty("title");
+        Assert.Equal(SingleLineAttribute.Pattern, title.GetProperty("pattern").GetString());
+        Assert.Equal(200, title.GetProperty("maxLength").GetInt32());
+        Assert.Equal("What's to be done.\n\n" + SingleLineAttribute.Text, title.GetProperty("description").GetString());
+        Assert.Equal([SingleLineAttribute.Text], title.GetProperty("x-rules").EnumerateArray().Select(rule => rule.GetString()));
     }
 
     [Fact]

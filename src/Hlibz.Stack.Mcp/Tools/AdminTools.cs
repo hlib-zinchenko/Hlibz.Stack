@@ -14,7 +14,7 @@ namespace Hlibz.Stack.Mcp.Tools;
 [McpDocsGroup("Admin")]
 internal static class AdminTools
 {
-    [McpServerTool(Name = "admin_list_users", Title = "List users", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "admin_list_users", Title = "List users", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists every user. Admins only.")]
     public static async Task<PagedData<UserDto>> ListUsersAsync(
         IGetUsersQueryHandler handler,
@@ -27,7 +27,7 @@ internal static class AdminTools
             new GetUsersQuery(search, page, perPage, sort),
             cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "admin_list_user_todo_lists", Title = "List a user's todo lists", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "admin_list_user_todo_lists", Title = "List a user's todo lists", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists a user's todo lists. Admins only.")]
     public static async Task<PagedData<TodoListDto>> ListUserTodoListsAsync(
         IGetTodoListsQueryHandler handler,
@@ -41,7 +41,7 @@ internal static class AdminTools
             new GetTodoListsQuery(UserId.From(userId), search, page, perPage, sort),
             cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "admin_change_user_role", Title = "Change a user's role", Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "admin_change_user_role", Title = "Change a user's role", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Makes a user an admin, or a user again. Admins only, and not for themselves.")]
     public static async Task<UserDto> ChangeUserRoleAsync(
         IChangeUserRoleCommandHandler handler,

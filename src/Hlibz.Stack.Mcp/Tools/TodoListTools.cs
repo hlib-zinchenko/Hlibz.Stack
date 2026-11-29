@@ -7,6 +7,7 @@ using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoLists;
 using Hlibz.Stack.Application.UseCases.TodoLists.RemoveTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.RenameTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.UpdateTodoItem;
+using Hlibz.Stack.Application.Validation;
 
 namespace Hlibz.Stack.Mcp.Tools;
 
@@ -14,7 +15,7 @@ namespace Hlibz.Stack.Mcp.Tools;
 [McpServerToolType]
 internal static class TodoListTools
 {
-    [McpServerTool(Name = "list_todo_lists", Title = "List todo lists", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "list_todo_lists", Title = "List todo lists", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists your todo lists, newest first, with how many items each has and how many are done.")]
     public static async Task<PagedData<TodoListDto>> ListAsync(
         IGetTodoListsQueryHandler handler,
@@ -27,7 +28,7 @@ internal static class TodoListTools
             new GetTodoListsQuery(null, search, page, perPage, sort),
             cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "get_todo_list", Title = "Get a todo list", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "get_todo_list", Title = "Get a todo list", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Gets a todo list with its items, in order.")]
     public static async Task<TodoListDetailDto> GetAsync(
         IGetTodoListQueryHandler handler,
@@ -37,20 +38,20 @@ internal static class TodoListTools
             new GetTodoListQuery(TodoListId.From(todoListId)),
             cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "create_todo_list", Title = "Create a todo list", Destructive = false, OpenWorld = false)]
+    [McpServerTool(Name = "create_todo_list", Title = "Create a todo list", Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("Creates an empty todo list for you. Your lists' titles differ (ignoring case), and you may have up to 10 lists.")]
     public static async Task<TodoListDetailDto> CreateAsync(
         ICreateTodoListCommandHandler handler,
-        [Description("The list's title, up to 100 characters.")] string title,
+        [Description("The list's title, up to 100 characters."), SingleLine] string title,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(new CreateTodoListCommand(title), cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "rename_todo_list", Title = "Rename a todo list", Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "rename_todo_list", Title = "Rename a todo list", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a todo list, to a title none of the owner's other lists has.")]
     public static async Task<TodoListDetailDto> RenameAsync(
         IRenameTodoListCommandHandler handler,
         [Description("The list's id.")] Guid todoListId,
-        [Description("The new title, up to 100 characters.")] string title,
+        [Description("The new title, up to 100 characters."), SingleLine] string title,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(
             new RenameTodoListCommand(TodoListId.From(todoListId), new TodoListChanges(title)),
@@ -69,24 +70,24 @@ internal static class TodoListTools
         return "Deleted.";
     }
 
-    [McpServerTool(Name = "add_todo_item", Title = "Add an item", Destructive = false, OpenWorld = false)]
+    [McpServerTool(Name = "add_todo_item", Title = "Add an item", Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("Adds an item at the end of a todo list. A list's items' titles differ (ignoring case), and a list holds up to 20 items.")]
     public static async Task<TodoItemDto> AddItemAsync(
         IAddTodoItemCommandHandler handler,
         [Description("The list's id.")] Guid todoListId,
-        [Description("What's to be done, up to 200 characters.")] string title,
+        [Description("What's to be done, up to 200 characters."), SingleLine] string title,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(
             new AddTodoItemCommand(TodoListId.From(todoListId), new NewTodoItem(title)),
             cancellationToken)).ValueOrThrow();
 
-    [McpServerTool(Name = "update_todo_item", Title = "Change an item", Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "update_todo_item", Title = "Change an item", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames an item, marks it done or to do again, or both. Leave out what stays as it is.")]
     public static async Task<TodoItemDto> UpdateItemAsync(
         IUpdateTodoItemCommandHandler handler,
         [Description("The list's id.")] Guid todoListId,
         [Description("The item's id.")] Guid itemId,
-        [Description("The new title.")] string? title = null,
+        [Description("The new title, up to 200 characters."), SingleLine] string? title = null,
         [Description("Whether it's done.")] bool? isDone = null,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(
