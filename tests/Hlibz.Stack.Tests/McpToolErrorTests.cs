@@ -27,7 +27,7 @@ public sealed class McpToolErrorTests(StackApiFactory api) : IClassFixture<Stack
             ["stack_1003", "stack_1004", "stack_1010", "validation_failed", "unauthorized", "concurrency_conflict"],
             Codes(updateItem));
         JsonElement getList = Assert.Single(tools, tool => tool.GetProperty("name").GetString() == "get_todo_list");
-        Assert.Equal(["stack_1003", "unauthorized", "concurrency_conflict"], Codes(getList));
+        Assert.Equal(["stack_1003", "validation_failed", "unauthorized", "concurrency_conflict"], Codes(getList));
     }
 
     [Fact]
@@ -61,6 +61,21 @@ public sealed class McpToolErrorTests(StackApiFactory api) : IClassFixture<Stack
         Assert.True(result.GetProperty("isError").GetBoolean());
         Assert.True(result.GetProperty("structuredContent").GetProperty("details").GetProperty("errors")
             .TryGetProperty("title", out _));
+    }
+
+    [Fact]
+    public async Task ToolCall_WithAnIdThatIsNoGuid_FailsValidationOnThatArgument()
+    {
+        StackClient user = await StackClient.SignUpAsync(api);
+        await using StackMcpFactory mcp = new(api.Database);
+
+        JsonElement result = await CallAsync(
+            mcp, user, "tools/call", new { name = "get_todo_list", arguments = new { todoListId = "groceries" } });
+
+        Assert.True(result.GetProperty("isError").GetBoolean());
+        JsonElement structured = result.GetProperty("structuredContent");
+        Assert.Equal("validation_failed", structured.GetProperty("code").GetString());
+        Assert.True(structured.GetProperty("details").GetProperty("errors").TryGetProperty("todoListId", out _));
     }
 
     [Fact]

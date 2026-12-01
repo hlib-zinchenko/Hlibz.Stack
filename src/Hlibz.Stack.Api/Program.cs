@@ -122,7 +122,7 @@ static void ConfigureDocument(OpenApiOptions options) => options
     })
     .AddXmlDocumentation()
     .AddOpenApiRules()
-    .AddUseCases(useCases => useCases.ValidationResponseType = typeof(ErrorResponse))
+    .AddUseCases()
     .AddResults()
     .AddPaging()
     .AddDescriptionCleanup()
