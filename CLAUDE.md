@@ -92,8 +92,8 @@ commit the changed OpenAPI documents; CI diffs them.
 ## Packages
 
 The Hlibz .NET 11 majors (Hlibz.Results 3, Hlibz.UseCases 2, Hlibz.OpenApi 2,
-Hlibz.MinimalApi.Endpoints 2), Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1 are previews on
-nuget.org; move to each stable release when it ships.
+Hlibz.MinimalApi.Endpoints 2), Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1 come from
+nuget.org, stable since 2026-12-03.
 
 ## Code style
 
