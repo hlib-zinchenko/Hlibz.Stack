@@ -186,3 +186,7 @@ What this repository is for: places where the packages don't yet fit together sm
 - **`403` on every signed-in endpoint.** Hlibz.MinimalApi.Endpoints documents `401`/`403` from
   `RequireAuthorization()`; only the use cases know which can be forbidden (`[AdminOnly]`, another
   user's lists), so `GET api/users/me` shows a `403` it never returns.
+
+## License
+
+MIT
