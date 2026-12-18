@@ -97,7 +97,7 @@ nuget.org, stable since 2026-12-03.
 
 ## Code style
 
-`.editorconfig` comes from Lighthouse: StyleCop, Sonar and `AnalysisMode=All`, warnings as errors,
+`.editorconfig` comes from a real project: StyleCop, Sonar and `AnalysisMode=All`, warnings as errors,
 explicit types (no `var`), file-scoped namespaces, one type per file, XML `<summary>`s on what the
 API or MCP docs show (they become descriptions), `// !` justification for any `!`. TypeRules rule
 sets at the end of `.editorconfig`. Tests are `Subject_WithCondition_ExpectedOutcome`, through the
