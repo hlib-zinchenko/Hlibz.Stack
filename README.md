@@ -112,6 +112,8 @@ endpoint's errors with their own bodies.
 | `stack_1012` | 404 | Revoking a share link the list doesn't have | `share_link_id` |
 | `stack_1013` | 404 | Reading `api/shared/{token}` with a token no link has (mistyped, or its list was deleted) | |
 | `stack_1014` | 410 | Reading through a share link that expired or was revoked: asking again won't help | `expires_at`, `revoked_at` |
+| `stack_1015` | 412 | Renaming a list with an `If-Match` version it changed since | `todo_list_id`, `current_version` |
+| `stack_1016` | 423 | Renaming, deleting or changing the items of a locked list | `todo_list_id`, `locked_at` |
 | `validation_failed` | 400 | A blank title, an unknown sort key, ... | `validation_errors` |
 | `unauthorized` | 401 | No access token, or an expired one | |
 | `forbidden` | 403 | A user calling an admin endpoint, or another user's lists | |
@@ -122,6 +124,12 @@ A list's owner (or an admin) shares it read-only with `POST api/todo-lists/{id}/
 (`{ "expires_in_days": 7 }`, 1 to 30): anyone with the token reads it at `GET api/shared/{token}`,
 signed in or not, until the link expires or is revoked (`DELETE …/share-links/{shareLinkId}`).
 After that it's `410`, not `404`: the link existed, and asking again won't bring it back.
+
+A list's `version` changes whenever the list or its items do, and `GET api/todo-lists/{id}` sends
+it as the `ETag`. Rename with `If-Match: "{version}"` to rename only a list nobody changed since:
+a stale version is `412` with the current one (`expectedVersion` on `rename_todo_list`). A list
+locked with `PUT api/todo-lists/{id}/lock` doesn't change until `DELETE …/lock`: changes are `423`,
+while reading, sharing and exporting it still work.
 
 `GET api/todo-lists/{id}/export` sends a list as a Markdown checklist, a file rather than the use
 case's value, so its endpoint declares the use case's errors with `ProducesErrorSet`; a missing

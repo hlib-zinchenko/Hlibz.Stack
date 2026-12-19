@@ -536,6 +536,16 @@
               }
             }
           },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request didn't pass validation.",
             "content": {
@@ -829,6 +839,16 @@
               }
             }
           },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "409": {
             "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
             "content": {
@@ -851,7 +871,7 @@
           "Todo lists"
         ],
         "summary": "Gets a todo list.",
-        "description": "Gets a todo list with its items.",
+        "description": "Gets a todo list with its items, and its version as the `ETag`: send it back as `If-Match` to rename the list only if nobody changed it since.",
         "operationId": "GetTodoList",
         "parameters": [
           {
@@ -927,7 +947,7 @@
           "Todo lists"
         ],
         "summary": "Renames a todo list.",
-        "description": "Renames a todo list.",
+        "description": "Renames a todo list. With `If-Match` (the `ETag` of `GET api/todo-lists/{id}`), only if the list is still at that version: `412` when someone changed it since.",
         "operationId": "RenameTodoList",
         "parameters": [
           {
@@ -937,6 +957,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1015,6 +1042,26 @@
               }
             }
           },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListVersionMismatchErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request didn't pass validation.",
             "content": {
@@ -1060,6 +1107,160 @@
                 "schema": {
                   "type": "string",
                   "format": "byte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/todo-lists/{id}/lock": {
+      "put": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Locks a todo list.",
+        "description": "Locks a todo list: renaming it, deleting it and changing its items are `423` until it's unlocked. Reading, sharing and exporting it still work.",
+        "operationId": "LockTodoList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Unlocks a todo list.",
+        "description": "Unlocks a todo list, so it can change again.",
+        "operationId": "UnlockTodoList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
                 }
               }
             }
@@ -1184,6 +1385,16 @@
                       "stack_1004": "#/components/schemas/TodoItemNotFoundErrorResponse"
                     }
                   }
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
                 }
               }
             }
@@ -1317,6 +1528,16 @@
                       "concurrency_conflict": "#/components/schemas/ConcurrencyConflictErrorResponse"
                     }
                   }
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
                 }
               }
             }
@@ -2205,6 +2426,8 @@
           "title",
           "created_at",
           "updated_at",
+          "version",
+          "locked_at",
           "items"
         ],
         "type": "object",
@@ -2232,6 +2455,18 @@
               "string"
             ],
             "description": "When the list or its items last changed, if ever.",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "description": "The list's version, also sent as its `ETag`: it changes whenever the list or its items do. Send it back as `If-Match` to rename the list only if nobody changed it since."
+          },
+          "locked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the list was locked; `null` while it can change.",
             "format": "date-time"
           },
           "items": {
@@ -2395,6 +2630,51 @@
         ],
         "description": "The user has as many todo lists as they may."
       },
+      "TodoListLocked": {
+        "required": [
+          "todo_list_id",
+          "locked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "todo_list_id": {
+            "description": "The list's id.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "locked_at": {
+            "type": "string",
+            "description": "When it was locked.",
+            "format": "date-time"
+          }
+        },
+        "description": "The todo list is locked, so nothing on it changes: unlock it first (its owner or an admin), then retry. Reading it, sharing it and exporting it still work."
+      },
+      "TodoListLockedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1016"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/TodoListLocked"
+              }
+            }
+          }
+        ],
+        "description": "The todo list is locked."
+      },
       "TodoListNotFound": {
         "required": [
           "todo_list_id"
@@ -2472,6 +2752,50 @@
           }
         ],
         "description": "The owner already has a todo list with this title."
+      },
+      "TodoListVersionMismatch": {
+        "required": [
+          "todo_list_id",
+          "current_version"
+        ],
+        "type": "object",
+        "properties": {
+          "todo_list_id": {
+            "description": "The list's id.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "current_version": {
+            "type": "string",
+            "description": "The list's version now."
+          }
+        },
+        "description": "The todo list changed since the version the caller gave (`If-Match`): get it again, check the change still makes sense, and retry with its current version."
+      },
+      "TodoListVersionMismatchErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1015"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/TodoListVersionMismatch"
+              }
+            }
+          }
+        ],
+        "description": "The todo list changed since the version the caller has."
       },
       "UnauthorizedErrorResponse": {
         "allOf": [

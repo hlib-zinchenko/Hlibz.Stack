@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using Hlibz.Stack.Core.Entities;
 using Hlibz.Stack.Core.Users;
 
@@ -36,6 +38,21 @@ public sealed class TodoList : Entity<TodoListId>
     /// <summary>Gets the items, in their order on the list.</summary>
     public IReadOnlyList<TodoItem> Items => _items;
 
+    /// <summary>Gets when the list was locked; <see langword="null"/> while it isn't.</summary>
+    public DateTimeOffset? LockedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the list's version: it changes whenever the list or its items do, since a change to an
+    /// item stamps the list too. A string, as it's too long a number for JavaScript.
+    /// </summary>
+    public string Version => VersionOf(UpdatedAt ?? CreatedAt);
+
+    /// <summary>Gets the version of a list last changed, or created, at a time.</summary>
+    /// <param name="changedAt">When it last changed.</param>
+    /// <returns>The version.</returns>
+    public static string VersionOf(DateTimeOffset changedAt) =>
+        changedAt.UtcTicks.ToString(CultureInfo.InvariantCulture);
+
     /// <summary>Creates an empty list.</summary>
     /// <param name="ownerId">The user it belongs to.</param>
     /// <param name="title">Its title, trimmed here.</param>
@@ -72,4 +89,11 @@ public sealed class TodoList : Entity<TodoListId>
     /// <summary>Takes an item off the list.</summary>
     /// <param name="item">The item.</param>
     public void RemoveItem(TodoItem item) => _items.Remove(item);
+
+    /// <summary>Keeps the list as it is until it's unlocked; locking it again changes nothing.</summary>
+    /// <param name="now">The time now.</param>
+    public void Lock(DateTimeOffset now) => LockedAt ??= now;
+
+    /// <summary>Lets the list change again.</summary>
+    public void Unlock() => LockedAt = null;
 }

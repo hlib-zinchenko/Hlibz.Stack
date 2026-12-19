@@ -17,6 +17,16 @@ internal sealed class RenameTodoListCommandHandler(
             return new TodoListNotFound(useCase.Id);
         }
 
+        if (list.LockedAt is { } lockedAt)
+        {
+            return new TodoListLocked(list.Id, lockedAt);
+        }
+
+        if (useCase.ExpectedVersion is { } expected && expected != list.Version)
+        {
+            return new TodoListVersionMismatch(list.Id, list.Version);
+        }
+
         // The owner's other lists: an admin renaming someone's list keeps the owner's titles apart.
         if (await lists.FindIdByTitleAsync(list.OwnerId, useCase.Changes.Title, cancellationToken) is { } takenBy
             && takenBy != list.Id)

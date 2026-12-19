@@ -4,6 +4,7 @@ using Hlibz.Stack.Application.UseCases.ShareLinks.RevokeShareLink;
 using Hlibz.Stack.Application.UseCases.TodoLists;
 using Hlibz.Stack.Application.UseCases.TodoLists.AddTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.CreateTodoList;
+using Hlibz.Stack.Application.UseCases.TodoLists.RenameTodoList;
 using Hlibz.Stack.Application.UseCases.Users;
 using Hlibz.Stack.Application.UseCases.Users.ChangeUserRole;
 
@@ -36,6 +37,13 @@ internal static class StackGuidance
         .Guide<TodoListFull>(
             "The list already holds {maxItems} items, the most it can. Ask the user whether to remove "
             + "items (remove_todo_item, done ones first), or to put this one on another list.")
+        .Guide<TodoListLocked>(
+            "The list is locked (since {lockedAt}), so it can't change. Ask the user whether to unlock it "
+            + "(unlock_todo_list), then retry; retrying while it's locked won't help.")
+        .Guide<TodoListVersionMismatch>(
+            "The list changed since the version you gave; it's at version {currentVersion} now. Call "
+            + "get_todo_list to see what changed, check the rename still makes sense, and retry with "
+            + "that version.")
         .Guide<TodoItemTitleTaken>(
             "The list already has this item (id {itemId}). Don't add it again; to change it, call "
             + "update_todo_item with that id.")
