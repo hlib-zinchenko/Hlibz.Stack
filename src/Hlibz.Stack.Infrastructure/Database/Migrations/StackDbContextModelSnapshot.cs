@@ -15,7 +15,7 @@ partial class StackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122190933_InitMigration";
+    public override string LastMigrationId => "20261219090426_AddUserPlans";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -123,6 +123,12 @@ partial class StackDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("TEXT")
                     .HasColumnName("password_hash");
+
+                b.Property<string>("Plan")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("plan");
 
                 b.Property<string>("Role")
                     .IsRequired()

@@ -1,6 +1,7 @@
 using Hlibz.McpDocs.AspNetCore;
 using Hlibz.Stack.Application.Dto;
 using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoLists;
+using Hlibz.Stack.Application.UseCases.Users.ChangeUserPlan;
 using Hlibz.Stack.Application.UseCases.Users.ChangeUserRole;
 using Hlibz.Stack.Application.UseCases.Users.GetUsers;
 
@@ -50,5 +51,16 @@ internal static class AdminTools
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(
             new ChangeUserRoleCommand(UserId.From(userId), new UserRoleChange(role)),
+            cancellationToken)).ValueOrThrow();
+
+    [McpServerTool(Name = "admin_change_user_plan", Title = "Change a user's plan", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Moves a user to the Free plan (up to 3 todo lists) or the Pro plan (up to 10). Admins only. Lists beyond a smaller plan's limit stay.")]
+    public static async Task<UserDto> ChangeUserPlanAsync(
+        IChangeUserPlanCommandHandler handler,
+        [Description("The user's id.")] Guid userId,
+        [Description("The new plan.")] Plan plan,
+        CancellationToken cancellationToken = default) =>
+        (await handler.HandleAsync(
+            new ChangeUserPlanCommand(UserId.From(userId), new UserPlanChange(plan)),
             cancellationToken)).ValueOrThrow();
 }

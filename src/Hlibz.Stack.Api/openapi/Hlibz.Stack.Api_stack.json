@@ -322,6 +322,16 @@
               }
             }
           },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanLimitReachedErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -1375,6 +1385,61 @@
         },
         "description": "Where a page sits in the whole list."
       },
+      "Plan": {
+        "enum": [
+          "Free",
+          "Pro"
+        ],
+        "description": "What a user's account includes. There's no billing here: an admin sets it.",
+        "x-enumDescriptions": {
+          "Free": "Up to TodoList.MaxPerFreeOwner todo lists.",
+          "Pro": "Up to TodoList.MaxPerOwner todo lists."
+        }
+      },
+      "PlanLimitReached": {
+        "required": [
+          "max_todo_lists"
+        ],
+        "type": "object",
+        "properties": {
+          "max_todo_lists": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many todo lists the Free plan allows.",
+            "format": "int32"
+          }
+        },
+        "description": "The user has as many todo lists as the Free plan allows: the Pro plan allows more (an admin changes it), or delete one first."
+      },
+      "PlanLimitReachedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1011"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/PlanLimitReached"
+              }
+            }
+          }
+        ],
+        "description": "The user's plan allows no more todo lists."
+      },
       "RegisterUserCommand": {
         "required": [
           "email",
@@ -1753,7 +1818,7 @@
             "format": "int32"
           }
         },
-        "description": "The user has as many todo lists as they may: delete one first."
+        "description": "The user has as many todo lists as any plan allows: delete one first."
       },
       "TodoListLimitReachedErrorResponse": {
         "allOf": [
@@ -1887,6 +1952,7 @@
           "email",
           "name",
           "role",
+          "plan",
           "created_at"
         ],
         "type": "object",
@@ -1906,6 +1972,10 @@
           "role": {
             "description": "What the user may do.",
             "$ref": "#/components/schemas/Role"
+          },
+          "plan": {
+            "description": "What the user's account includes.",
+            "$ref": "#/components/schemas/Plan"
           },
           "created_at": {
             "type": "string",

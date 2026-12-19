@@ -198,9 +198,56 @@ public sealed class TodoListTests(StackApiFactory factory) : IClassFixture<Stack
     }
 
     [Fact]
+    public async Task Create_BeyondTheFreePlan_IsPaymentRequiredWithTheLimit()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+        for (int i = 1; i <= 3; i++)
+        {
+            await CreateListAsync(user, $"List {i}");
+        }
+
+        (HttpStatusCode status, JsonElement body) = await user.SendAsync(
+            HttpMethod.Post, "api/todo-lists", new { title = "One too many" });
+
+        Assert.Equal(HttpStatusCode.PaymentRequired, status);
+        Assert.Equal("stack_1011", body.GetProperty("code").GetString());
+        Assert.Equal(3, body.GetProperty("details").GetProperty("max_todo_lists").GetInt32());
+    }
+
+    [Fact]
+    public async Task ChangePlan_ToPro_LiftsTheFreePlansLimit()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+        StackClient admin = await StackClient.AdminAsync(factory);
+        for (int i = 1; i <= 3; i++)
+        {
+            await CreateListAsync(user, $"List {i}");
+        }
+
+        JsonElement changed = await UpgradeAsync(admin, user);
+        await CreateListAsync(user, "List 4");
+
+        Assert.Equal("Pro", changed.GetProperty("plan").GetString());
+    }
+
+    [Fact]
+    public async Task ChangePlan_AsAUser_IsForbidden()
+    {
+        StackClient user = await StackClient.SignUpAsync(factory);
+        string userId = StackClient.Id(await user.OkAsync(HttpMethod.Get, "api/users/me"));
+
+        (HttpStatusCode status, JsonElement body) = await user.SendAsync(
+            HttpMethod.Put, $"api/admin/users/{userId}/plan", new { plan = "Pro" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, status);
+        Assert.Equal("forbidden", body.GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Create_BeyondTheLimit_IsAConflictWithTheLimit()
     {
         StackClient user = await StackClient.SignUpAsync(factory);
+        await UpgradeAsync(await StackClient.AdminAsync(factory), user);
         for (int i = 1; i <= 10; i++)
         {
             await CreateListAsync(user, $"List {i}");
@@ -246,6 +293,12 @@ public sealed class TodoListTests(StackApiFactory factory) : IClassFixture<Stack
         Assert.Equal(HttpStatusCode.Conflict, status);
         Assert.Equal("stack_1010", body.GetProperty("code").GetString());
         Assert.Equal(milkId, body.GetProperty("details").GetProperty("item_id").GetString());
+    }
+
+    private static async Task<JsonElement> UpgradeAsync(StackClient admin, StackClient user)
+    {
+        string userId = StackClient.Id(await user.OkAsync(HttpMethod.Get, "api/users/me"));
+        return await admin.OkAsync(HttpMethod.Put, $"api/admin/users/{userId}/plan", new { plan = "Pro" });
     }
 
     private static async Task<string> CreateListAsync(StackClient client, string title) =>

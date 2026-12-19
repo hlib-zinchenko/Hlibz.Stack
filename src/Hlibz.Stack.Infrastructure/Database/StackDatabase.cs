@@ -31,7 +31,7 @@ public static class StackDatabase
 
         foreach (SeedUser user in seed.Users)
         {
-            db.Users.Add(User.Create(user.Email, user.Name, PasswordHasher.Hash(user.Password), user.Role));
+            db.Users.Add(User.Create(user.Email, user.Name, PasswordHasher.Hash(user.Password), user.Role, user.Plan));
         }
 
         await db.SaveChangesAsync(cancellationToken);

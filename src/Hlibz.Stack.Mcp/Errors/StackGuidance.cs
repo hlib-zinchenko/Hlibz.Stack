@@ -25,8 +25,12 @@ internal static class StackGuidance
             "The list's owner already has a todo list with this title (id {todoListId}). Use that list "
             + "(get_todo_list), or ask the user for another title.")
         .Guide<TodoListLimitReached>(
-            "The user already has {maxTodoLists} todo lists, the most allowed. Ask the user which list to "
-            + "delete (delete_todo_list), or add to one of their lists instead.")
+            "The user already has {maxTodoLists} todo lists, the most any plan allows. Ask the user which "
+            + "list to delete (delete_todo_list), or add to one of their lists instead.")
+        .Guide<PlanLimitReached>(
+            "The user's Free plan allows {maxTodoLists} todo lists, and they have that many. Tell the user: "
+            + "an admin can move them to the Pro plan (admin_change_user_plan), or they can delete a list "
+            + "(delete_todo_list) or add to one they have. Retrying won't help.")
         .Guide<TodoListFull>(
             "The list already holds {maxItems} items, the most it can. Ask the user whether to remove "
             + "items (remove_todo_item, done ones first), or to put this one on another list.")

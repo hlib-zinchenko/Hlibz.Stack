@@ -39,10 +39,13 @@ Hlibz.Results 3 with Hlibz.Results.Mcp, Hlibz.UseCases 2, Hlibz.OpenApi 2,
 Hlibz.MinimalApi.Endpoints 2; Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1). Each host migrates the SQLite database (`.data/stack.db`, shared by
 both) when it starts, and seeds two users in Development:
 
-| Email | Password | Role |
-|---|---|---|
-| `admin@stack.test` | `Passw0rd!` | Admin |
-| `user@stack.test` | `Passw0rd!` | User |
+| Email | Password | Role | Plan |
+|---|---|---|---|
+| `admin@stack.test` | `Passw0rd!` | Admin | Pro |
+| `user@stack.test` | `Passw0rd!` | User | Free |
+
+A user on the Free plan may have 3 todo lists, on the Pro plan 10. There's no billing: an admin
+moves a user between plans (`PUT api/admin/users/{id}/plan`, `admin_change_user_plan`).
 
 ```bash
 dotnet run --project src/Hlibz.Stack.Api
@@ -102,9 +105,10 @@ endpoint's errors with their own bodies.
 | `stack_1005` | 404 | A user that doesn't exist | `user_id` |
 | `stack_1006` | 400 | An admin changing their own role | |
 | `stack_1007` | 409 | Creating or renaming a list to a title the owner has (ignoring case) | `todo_list_id`: the list that has it |
-| `stack_1008` | 409 | Creating an 11th list | `max_todo_lists` |
+| `stack_1008` | 409 | Creating an 11th list (the most any plan allows) | `max_todo_lists` |
 | `stack_1009` | 409 | Adding a 21st item to a list | `max_items` |
 | `stack_1010` | 409 | Adding or renaming an item to a title on the list (ignoring case) | `item_id`: the item that has it |
+| `stack_1011` | 402 | Creating a 4th list on the Free plan: the Pro plan allows more | `max_todo_lists` |
 | `validation_failed` | 400 | A blank title, an unknown sort key, ... | `validation_errors` |
 | `unauthorized` | 401 | No access token, or an expired one | |
 | `forbidden` | 403 | A user calling an admin endpoint, or another user's lists | |

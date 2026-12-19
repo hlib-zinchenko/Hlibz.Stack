@@ -28,6 +28,7 @@ internal sealed class UserReadRepository(StackDbContext db) : IUserReadRepositor
                 Email = user.Email,
                 Name = user.Name,
                 Role = user.Role,
+                Plan = user.Plan,
                 CreatedAt = user.CreatedAt,
             })
             .PaginateAsync(sorting, paging, cancellationToken);

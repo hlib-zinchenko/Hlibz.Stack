@@ -9,8 +9,11 @@ public sealed class TodoList : Entity<TodoListId>
     /// <summary>The longest title.</summary>
     public const int TitleMaxLength = 100;
 
-    /// <summary>The most todo lists one user may have.</summary>
+    /// <summary>The most todo lists one user may have, on the <see cref="Plan.Pro"/> plan.</summary>
     public const int MaxPerOwner = 10;
+
+    /// <summary>The most todo lists a user on the <see cref="Plan.Free"/> plan may have.</summary>
+    public const int MaxPerFreeOwner = 3;
 
     /// <summary>The most items a list holds.</summary>
     public const int MaxItems = 20;

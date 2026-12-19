@@ -16,7 +16,7 @@ internal sealed class RegisterUserCommandHandler(
             return new EmailTaken();
         }
 
-        User user = User.Create(email, useCase.Name, PasswordHasher.Hash(useCase.Password), Role.User);
+        User user = User.Create(email, useCase.Name, PasswordHasher.Hash(useCase.Password), Role.User, Plan.Free);
         users.Add(user);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return UserDto.From(user);

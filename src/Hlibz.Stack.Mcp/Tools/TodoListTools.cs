@@ -39,7 +39,7 @@ internal static class TodoListTools
             cancellationToken)).ValueOrThrow();
 
     [McpServerTool(Name = "create_todo_list", Title = "Create a todo list", Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates an empty todo list for you. Your lists' titles differ (ignoring case), and you may have up to 10 lists.")]
+    [Description("Creates an empty todo list for you. Your lists' titles differ (ignoring case), and you may have up to 3 lists on the Free plan, 10 on the Pro plan.")]
     public static async Task<TodoListDetailDto> CreateAsync(
         ICreateTodoListCommandHandler handler,
         [Description("The list's title, up to 100 characters."), SingleLine] string title,

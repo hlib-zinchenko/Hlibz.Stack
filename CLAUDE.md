@@ -39,7 +39,8 @@ commit the changed OpenAPI documents; CI diffs them.
   fail on its own (only validation and authorization, which are ambient) returns `Result<T>`. Bodies that sit beside a route id are their own
   records (`TodoListChanges`). Everything needs a signed-in user unless marked `[Anonymous]`;
   `[AdminOnly]` needs an admin; `AuthorizationFilter` enforces both, reading the role from the
-  database through `ICallerResolver`, and fails with the ambient `Unauthorized`/`Forbidden`. A list
+  database through `ICallerResolver`, and fails with the ambient `Unauthorized`/`Forbidden`. A user's
+  `Plan` (Free: 3 lists, Pro: 10; an admin sets it) is read with the role (`Caller.Plan`). A list
   owner or an admin may manage a list (`Caller.CanManage`); for anyone else it's `TodoListNotFound`
   (`404 stack_1003`). A custom validation attribute lives in `Validation/` and implements
   `IDescribedRule` (`[SingleLine]`: a `pattern` and a sentence), so the OpenAPI documents publish
