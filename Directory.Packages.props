@@ -1,6 +1,8 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- A version below also pins the package where it's only a dependency's dependency. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <!--
         The Hlibz packages this repository exists to try together: the .NET 11 majors
@@ -33,6 +35,12 @@
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.23.0" />
+    <!--
+        Pinned, not referenced: Microsoft.IdentityModel.Tokens (through JsonWebTokens and JwtBearer)
+        asks for 10.0.2, which CVE-2026-128145 (GHSA-jhxf-6qff-p2jg) affects; 11.0.1 is the fix.
+        Drop this once Microsoft.IdentityModel.Tokens depends on a fixed version.
+    -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <PackageVersion Include="Nullable.Extended.Analyzer" Version="1.19.0" />
