@@ -1,4 +1,6 @@
 using Hlibz.Results.Mcp;
+using Hlibz.Stack.Application.UseCases.ShareLinks.GetSharedTodoList;
+using Hlibz.Stack.Application.UseCases.ShareLinks.RevokeShareLink;
 using Hlibz.Stack.Application.UseCases.TodoLists;
 using Hlibz.Stack.Application.UseCases.TodoLists.AddTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.CreateTodoList;
@@ -37,6 +39,14 @@ internal static class StackGuidance
         .Guide<TodoItemTitleTaken>(
             "The list already has this item (id {itemId}). Don't add it again; to change it, call "
             + "update_todo_item with that id.")
+        .Guide<ShareLinkNotFound>(
+            "The list has no share link with id {shareLinkId}. Call list_share_links to see its links and their ids.")
+        .Guide<SharedTodoListNotFound>(
+            "No todo list is shared with this token: it's mistyped, or the list was deleted. Check the "
+            + "token with the user (the last part of the link); retrying the same one won't help.")
+        .Guide<ShareLinkGone>(
+            "This share link no longer works: its owner revoked it, or it expired (it ran until "
+            + "{expiresAt}). Tell the user to ask the list's owner for a new link; retrying won't help.")
         .Guide<UserNotFound>(
             "No user has id {userId}. Call admin_list_users to find the user's id.")
         .Guide<OwnRoleChange>(

@@ -109,11 +109,19 @@ endpoint's errors with their own bodies.
 | `stack_1009` | 409 | Adding a 21st item to a list | `max_items` |
 | `stack_1010` | 409 | Adding or renaming an item to a title on the list (ignoring case) | `item_id`: the item that has it |
 | `stack_1011` | 402 | Creating a 4th list on the Free plan: the Pro plan allows more | `max_todo_lists` |
+| `stack_1012` | 404 | Revoking a share link the list doesn't have | `share_link_id` |
+| `stack_1013` | 404 | Reading `api/shared/{token}` with a token no link has (mistyped, or its list was deleted) | |
+| `stack_1014` | 410 | Reading through a share link that expired or was revoked: asking again won't help | `expires_at`, `revoked_at` |
 | `validation_failed` | 400 | A blank title, an unknown sort key, ... | `validation_errors` |
 | `unauthorized` | 401 | No access token, or an expired one | |
 | `forbidden` | 403 | A user calling an admin endpoint, or another user's lists | |
 | `concurrency_conflict` | 409 | A change to a list someone deleted meanwhile | |
 | `rate_limited` | 429 | An 11th call to `api/auth` within a minute from one address (`Retry-After` says when to retry) | |
+
+A list's owner (or an admin) shares it read-only with `POST api/todo-lists/{id}/share-links`
+(`{ "expires_in_days": 7 }`, 1 to 30): anyone with the token reads it at `GET api/shared/{token}`,
+signed in or not, until the link expires or is revoked (`DELETE …/share-links/{shareLinkId}`).
+After that it's `410`, not `404`: the link existed, and asking again won't bring it back.
 
 `GET api/todo-lists/{id}/export` sends a list as a Markdown checklist, a file rather than the use
 case's value, so its endpoint declares the use case's errors with `ProducesErrorSet`; a missing

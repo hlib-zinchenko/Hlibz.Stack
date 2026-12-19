@@ -167,6 +167,277 @@
         }
       }
     },
+    "/api/todo-lists/{id}/share-links": {
+      "post": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Shares a todo list.",
+        "description": "Makes a link anyone may read the todo list through, without signing in, for 1 to 30 days: `GET api/shared/{token}`. Whoever has the token may read the list.",
+        "operationId": "CreateShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewShareLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Lists a todo list's share links.",
+        "description": "Lists a todo list's share links, newest first, revoked and expired ones too.",
+        "operationId": "GetShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShareLinkDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/todo-lists/{id}/share-links/{shareLinkId}": {
+      "delete": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Revokes a share link.",
+        "description": "Stops a share link working, for good: reading through it is then `410`.",
+        "operationId": "RevokeShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shareLinkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShareLinkNotFoundErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1003": "#/components/schemas/TodoListNotFoundErrorResponse",
+                      "stack_1012": "#/components/schemas/ShareLinkNotFoundErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/todo-lists/{id}/items": {
       "post": {
         "tags": [
@@ -1068,6 +1339,78 @@
         ]
       }
     },
+    "/api/shared/{token}": {
+      "get": {
+        "tags": [
+          "Shared"
+        ],
+        "summary": "Reads a shared todo list.",
+        "description": "Reads a todo list through a share link, signed in or not. An unknown token is `404`; a link that expired or was revoked is `410`, since asking again won't help.",
+        "operationId": "GetSharedTodoList",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTodoListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkGoneErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/me": {
       "get": {
         "tags": [
@@ -1293,6 +1636,26 @@
         },
         "description": "Signs a user in, for an access token."
       },
+      "NewShareLink": {
+        "required": [
+          "expires_in_days"
+        ],
+        "type": "object",
+        "properties": {
+          "expires_in_days": {
+            "maximum": 30,
+            "minimum": 1,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Days from now, 1 to 30.",
+            "format": "int32"
+          }
+        },
+        "description": "How long a new share link works."
+      },
       "NewTodoItem": {
         "required": [
           "title"
@@ -1477,6 +1840,192 @@
           "User": "Manages their own todo lists.",
           "Admin": "Manages every user's todo lists, and users' roles."
         }
+      },
+      "SharedTodoListDto": {
+        "required": [
+          "title",
+          "items",
+          "expires_at"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The list's title."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodoItemDto"
+            },
+            "description": "The items, in their order on the list."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "A todo list read through a share link: its title and items, not who owns it."
+      },
+      "SharedTodoListNotFoundErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1013"
+                ],
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "No todo list is shared with this token."
+      },
+      "ShareLinkDto": {
+        "required": [
+          "id",
+          "todo_list_id",
+          "token",
+          "created_at",
+          "expires_at",
+          "revoked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The link's id.",
+            "$ref": "#/components/schemas/ShareLinkId"
+          },
+          "todo_list_id": {
+            "description": "The list the link shows.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token: read the list with `GET api/shared/{token}`. Whoever has it may read the list."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the link was made.",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the link was revoked; `null` while it wasn't.",
+            "format": "date-time"
+          }
+        },
+        "description": "A link anyone may read a todo list through, without signing in."
+      },
+      "ShareLinkGone": {
+        "required": [
+          "expires_at",
+          "revoked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stopped, or would have stopped, working.",
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the owner revoked it; `null` when it expired.",
+            "format": "date-time"
+          }
+        },
+        "description": "The share link worked once and won't again: it expired, or its owner revoked it. Unlike an unknown token, asking again won't help; the owner can make a new link."
+      },
+      "ShareLinkGoneErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1014"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ShareLinkGone"
+              }
+            }
+          }
+        ],
+        "description": "The share link expired or was revoked."
+      },
+      "ShareLinkId": {
+        "type": "string",
+        "description": "The id of a todo list's share link.",
+        "format": "uuid"
+      },
+      "ShareLinkNotFound": {
+        "required": [
+          "share_link_id"
+        ],
+        "type": "object",
+        "properties": {
+          "share_link_id": {
+            "description": "The link's id.",
+            "$ref": "#/components/schemas/ShareLinkId"
+          }
+        },
+        "description": "The todo list has no share link with the id."
+      },
+      "ShareLinkNotFoundErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1012"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ShareLinkNotFound"
+              }
+            }
+          }
+        ],
+        "description": "The todo list has no share link with this id."
       },
       "TodoItemChanges": {
         "type": "object",
@@ -2042,6 +2591,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "Shared"
     },
     {
       "name": "Todo lists"

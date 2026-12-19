@@ -66,7 +66,8 @@ commit the changed OpenAPI documents; CI diffs them.
   set and `AddResults()` (Hlibz.OpenApi.Results) each error's body, so no `ProducesErrors`. The use case is the body where it can be; route ids plus a body record otherwise;
   list query strings go through a snake_case `ListParameters` subclass. An endpoint that sends
   something other than the use case's value (`ExportTodoListEndpoint`, Markdown) returns `IResult`
-  and declares the use case's error set with `ProducesErrorSet<TError>()`. The `api/auth` group is
+  and declares the use case's error set with `ProducesErrorSet<TError>()`. `api/shared` (a list read through
+  its share link's token) is the one group without `RequireAuthorization()`. The `api/auth` group is
   rate limited (`AuthEndpointGroup.RateLimitPolicy`, `RateLimits:Auth:PermitLimit` a minute per
   address; the tests raise it); `limiter.UseErrorResponses()` (Hlibz.Results.AspNetCore) writes the ambient `RateLimited` with `Retry-After`, and `AddRequestErrorResponses()` + `UseRequestErrorResponses()` answer a body or value that can't be bound with `ValidationFailed` in every environment. Admin groups implement
   `IAdminEndpointGroup` (admin document, signed-in only). Two OpenAPI documents, `stack` and

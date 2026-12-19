@@ -15,12 +15,57 @@ partial class StackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219090426_AddUserPlans";
+    public override string LastMigrationId => "20261219090801_AddShareLinks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+
+        modelBuilder.Entity("Hlibz.Stack.Core.TodoLists.ShareLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("id");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("created_at");
+
+                b.Property<long>("ExpiresAt")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("expires_at");
+
+                b.Property<long?>("RevokedAt")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("revoked_at");
+
+                b.Property<Guid>("TodoListId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("todo_list_id");
+
+                b.Property<string>("Token")
+                    .IsRequired()
+                    .HasMaxLength(43)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("token");
+
+                b.Property<long?>("UpdatedAt")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("updated_at");
+
+                b.HasKey("Id")
+                    .HasName("pk_share_links");
+
+                b.HasIndex("TodoListId")
+                    .HasDatabaseName("ix_share_links_todo_list_id");
+
+                b.HasIndex("Token")
+                    .IsUnique()
+                    .HasDatabaseName("ix_share_links_token");
+
+                b.ToTable("share_links");
+            });
 
         modelBuilder.Entity("Hlibz.Stack.Core.TodoLists.TodoItem", b =>
             {
@@ -148,6 +193,16 @@ partial class StackDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_users_email");
 
                 b.ToTable("users");
+            });
+
+        modelBuilder.Entity("Hlibz.Stack.Core.TodoLists.ShareLink", b =>
+            {
+                b.HasOne("Hlibz.Stack.Core.TodoLists.TodoList", null)
+                    .WithMany()
+                    .HasForeignKey("TodoListId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_share_links_todo_lists_todo_list_id");
             });
 
         modelBuilder.Entity("Hlibz.Stack.Core.TodoLists.TodoItem", b =>

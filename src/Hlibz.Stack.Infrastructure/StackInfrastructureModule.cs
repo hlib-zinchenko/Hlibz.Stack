@@ -43,8 +43,10 @@ public static class StackInfrastructureModule
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<StackDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITodoListRepository, TodoListRepository>();
+        services.AddScoped<IShareLinkRepository, ShareLinkRepository>();
         services.AddScoped<IUserReadRepository, UserReadRepository>();
         services.AddScoped<ITodoListReadRepository, TodoListReadRepository>();
+        services.AddScoped<IShareLinkReadRepository, ShareLinkReadRepository>();
 
         // A save that found its rows changed (an update or delete matched no row, because someone
         // deleted it meanwhile) is the ambient ConcurrencyConflict. EF Core stays here: the
