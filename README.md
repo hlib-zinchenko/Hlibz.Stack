@@ -114,10 +114,15 @@ endpoint's errors with their own bodies.
 | `stack_1014` | 410 | Reading through a share link that expired or was revoked: asking again won't help | `expires_at`, `revoked_at` |
 | `stack_1015` | 412 | Renaming a list with an `If-Match` version it changed since | `todo_list_id`, `current_version` |
 | `stack_1016` | 423 | Renaming, deleting or changing the items of a locked list | `todo_list_id`, `locked_at` |
+| `stack_1017` | 400 | Importing from an address that isn't https on an allowed host | `url`, `allowed_hosts` |
+| `stack_1018` | 502 | Importing from an address that answers with an HTTP error, or a redirect (not followed) | `url`, `status_code` |
+| `stack_1019` | 502 | Importing something that isn't a Markdown checklist (no `# Title`, too large, not text) | `url`, `problem` |
+| `stack_1020` | 504 | Importing from an address that doesn't answer in time (`Import:Timeout`, 10 seconds) | `url` |
 | `validation_failed` | 400 | A blank title, an unknown sort key, ... | `validation_errors` |
 | `unauthorized` | 401 | No access token, or an expired one | |
 | `forbidden` | 403 | A user calling an admin endpoint, or another user's lists | |
 | `concurrency_conflict` | 409 | A change to a list someone deleted meanwhile | |
+| `unavailable` | 503 | Importing from a host that can't be reached at all | |
 | `rate_limited` | 429 | An 11th call to `api/auth` within a minute from one address (`Retry-After` says when to retry) | |
 
 A list's owner (or an admin) shares it read-only with `POST api/todo-lists/{id}/share-links`
@@ -130,6 +135,14 @@ it as the `ETag`. Rename with `If-Match: "{version}"` to rename only a list nobo
 a stale version is `412` with the current one (`expectedVersion` on `rename_todo_list`). A list
 locked with `PUT api/todo-lists/{id}/lock` doesn't change until `DELETE …/lock`: changes are `423`,
 while reading, sharing and exporting it still work.
+
+`POST api/todo-lists/import` (`{ "url": "https://…" }`, `import_todo_list` over MCP) is the
+export's way back: it fetches a Markdown checklist and creates the list, with the same limits as
+creating one. It only fetches over https from `Import:AllowedHosts` (in Development
+`raw.githubusercontent.com` and `gist.githubusercontent.com`; none otherwise) and never follows a
+redirect, so a caller can't point the server at its own network. The three ways the source can
+fail are the three dependency statuses: it answered wrong (`502`), it didn't answer in time
+(`504`), it couldn't be reached (`503`).
 
 `GET api/todo-lists/{id}/export` sends a list as a Markdown checklist, a file rather than the use
 case's value, so its endpoint declares the use case's errors with `ProducesErrorSet`; a missing
@@ -194,7 +207,13 @@ What this repository is for: places where the packages don't yet fit together sm
   handler, not the `I…Handler` a host injects, so a host matches by `IsAssignableFrom`.
 - **Errors a handler returns on its own are invisible.** `GetTodoLists` returns `Forbidden` for
   another user's lists; it's ambient, so no error set or attribute says so, and
-  `admin_list_user_todo_lists` doesn't list it.
+  `admin_list_user_todo_lists` doesn't list it. Likewise the import's `503 unavailable`, which
+  Infrastructure's checklist source returns for a host it can't reach: neither the document nor
+  `import_todo_list` lists it, and its guidance is only there because the host guides every
+  `Unavailable`.
+- **Guidance can't show a literal `{…}`.** Every `{word}` in a `Guide<TError>` template is a
+  placeholder (`HRES007` at build time), with no escape, so guidance can't quote a route such as
+  `api/todo-lists/{id}/export`.
 - **Ambient errors are listed by status code, not by what can happen.** A declared `409` lists
   `concurrency_conflict` even on `POST api/auth/register`, which only inserts; login's declared
   `401` lists `unauthorized` though login is anonymous. Any result accepts an ambient error, so

@@ -55,7 +55,9 @@ commit the changed OpenAPI documents; CI diffs them.
 - **Infrastructure**: `StackDbContext` (SQLite, snake_case, ModelRules, ids through
   `EntityIdConverter<TId>`, `DateTimeOffset` stored as a number so SQLite can sort it),
   `TimestampInterceptor` (created/updated times, and a list's `updated_at` when its items change),
-  repositories, `JwtAccessTokenIssuer`, `StackDatabase.InitializeAsync` (migrate, then seed from
+  repositories, `HttpChecklistSource` (the import's `IChecklistSource`: https on `Import:AllowedHosts`
+  only, no redirects, `Import:Timeout`; an unreachable host is the ambient `Unavailable`),
+  `JwtAccessTokenIssuer`, `StackDatabase.InitializeAsync` (migrate, then seed from
   `Seed:Users` when there are no users). Migrations in `Database/Migrations` (no analyzers).
   `AddStackInfrastructure` registers Hlibz.UseCases' concurrency conflict filter
   (`AddConcurrencyConflictFilter`, after `AddStackApplication`, so it runs inside the

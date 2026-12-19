@@ -1159,6 +1159,163 @@
         ]
       }
     },
+    "/api/todo-lists/import": {
+      "post": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Imports a todo list from a Markdown checklist.",
+        "description": "Creates a todo list from a Markdown checklist at an https address on an allowed host, in the format the export writes. The source's failures are the dependency statuses: an HTTP error or something that isn't a checklist is `502`, no answer in time `504`, a host that can't be reached `503`.",
+        "operationId": "ImportTodoList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportTodoListCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportSourceNotAllowedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1017": "#/components/schemas/ImportSourceNotAllowedErrorResponse",
+                      "validation_failed": "#/components/schemas/ValidationFailedErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanLimitReachedErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TodoListTitleTakenErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TodoListLimitReachedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TodoListFullErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConcurrencyConflictErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1007": "#/components/schemas/TodoListTitleTakenErrorResponse",
+                      "stack_1008": "#/components/schemas/TodoListLimitReachedErrorResponse",
+                      "stack_1009": "#/components/schemas/TodoListFullErrorResponse",
+                      "concurrency_conflict": "#/components/schemas/ConcurrencyConflictErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportSourceFailedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImportSourceUnusableErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1018": "#/components/schemas/ImportSourceFailedErrorResponse",
+                      "stack_1019": "#/components/schemas/ImportSourceUnusableErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSourceTimedOutErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/todo-lists/{id}/lock": {
       "put": {
         "tags": [
@@ -1816,6 +1973,200 @@
           }
         },
         "description": "The body of every error response (400, 401, 403, 404, 409, 429, ...)."
+      },
+      "ImportSourceFailed": {
+        "required": [
+          "url",
+          "status_code"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The HTTP status code it answered with.",
+            "format": "int32"
+          }
+        },
+        "description": "The address answered, but with an HTTP error or a redirect (which imports don't follow) rather than the checklist."
+      },
+      "ImportSourceFailedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1018"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceFailed"
+              }
+            }
+          }
+        ],
+        "description": "The import source answered with an error."
+      },
+      "ImportSourceNotAllowed": {
+        "required": [
+          "url",
+          "allowed_hosts"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hosts imports may come from."
+          }
+        },
+        "description": "The address isn't one imports may come from: only https, on the allowed hosts, so the server never fetches from just anywhere (its own network, say) on a caller's behalf."
+      },
+      "ImportSourceNotAllowedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1017"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceNotAllowed"
+              }
+            }
+          }
+        ],
+        "description": "Todo lists are imported only from https addresses on the allowed hosts."
+      },
+      "ImportSourceTimedOut": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          }
+        },
+        "description": "The address didn't answer in time."
+      },
+      "ImportSourceTimedOutErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1020"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceTimedOut"
+              }
+            }
+          }
+        ],
+        "description": "The import source didn't answer in time."
+      },
+      "ImportSourceUnusable": {
+        "required": [
+          "url",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "problem": {
+            "type": "string",
+            "description": "What's wrong with it."
+          }
+        },
+        "description": "The address answered with something that isn't a Markdown checklist a todo list can hold."
+      },
+      "ImportSourceUnusableErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1019"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceUnusable"
+              }
+            }
+          }
+        ],
+        "description": "The import source sent something that isn't a Markdown checklist."
+      },
+      "ImportTodoListCommand": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "The checklist's address: https, on one of the hosts imports are allowed from.",
+            "format": "uri"
+          }
+        },
+        "description": "Creates a todo list for the signed-in user from a Markdown checklist at an address: a `# Title` line, then `- [ ] item` or `- [x] item` lines, as the export writes."
       },
       "InvalidCredentialsErrorResponse": {
         "allOf": [
@@ -2901,6 +3252,29 @@
           }
         ],
         "description": "There's no user with this id."
+      },
+      "ValidationFailedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "validation_errors"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "validation_failed"
+                ],
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "Validation failed. Please check the validation errors."
       }
     },
     "securitySchemes": {

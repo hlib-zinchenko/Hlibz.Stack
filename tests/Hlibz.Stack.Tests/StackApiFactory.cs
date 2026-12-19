@@ -1,4 +1,5 @@
 using Hlibz.Stack.Infrastructure.Database;
+using Hlibz.Stack.Infrastructure.Import;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -12,7 +13,8 @@ namespace Hlibz.Stack.Tests;
 /// <summary>
 /// The Api in Development (its seeded admin and user, its signing key) on a database file of its
 /// own, deleted afterwards; logging in is limited to 1000 calls a minute (the tests share one
-/// client address), and <see cref="ConcurrentDelete"/> can delete a list under a save.
+/// client address), <see cref="ConcurrentDelete"/> can delete a list under a save, and imports reach
+/// <see cref="FakeChecklistHost"/> only, waiting a moment at most.
 /// </summary>
 public sealed class StackApiFactory : WebApplicationFactory<Program>
 {
@@ -34,8 +36,19 @@ public sealed class StackApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseSetting("ConnectionStrings:Stack", $"Data Source={_database}")
         .UseSetting("RateLimits:Auth:PermitLimit", "1000")
-        .ConfigureTestServices(services => services
-            .AddSingleton<ConcurrentDelete>()
-            .ConfigureDbContext<StackDbContext>((provider, options) =>
-                options.AddInterceptors(provider.GetRequiredService<ConcurrentDelete>())));
+        .UseSetting("Import:Timeout", "00:00:00.300")
+        .ConfigureTestServices(services =>
+        {
+            services
+                .AddSingleton<ConcurrentDelete>()
+                .ConfigureDbContext<StackDbContext>((provider, options) =>
+                    options.AddInterceptors(provider.GetRequiredService<ConcurrentDelete>()));
+            services.PostConfigure<ImportOptions>(import =>
+            {
+                import.AllowedHosts.Clear();
+                import.AllowedHosts.Add(FakeChecklistHost.Host);
+            });
+            services.AddHttpClient(HttpChecklistSource.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new FakeChecklistHost());
+        });
 }

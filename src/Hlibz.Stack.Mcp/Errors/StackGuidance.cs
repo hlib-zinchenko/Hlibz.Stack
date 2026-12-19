@@ -4,6 +4,7 @@ using Hlibz.Stack.Application.UseCases.ShareLinks.RevokeShareLink;
 using Hlibz.Stack.Application.UseCases.TodoLists;
 using Hlibz.Stack.Application.UseCases.TodoLists.AddTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.CreateTodoList;
+using Hlibz.Stack.Application.UseCases.TodoLists.ImportTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.RenameTodoList;
 using Hlibz.Stack.Application.UseCases.Users;
 using Hlibz.Stack.Application.UseCases.Users.ChangeUserRole;
@@ -55,6 +56,22 @@ internal static class StackGuidance
         .Guide<ShareLinkGone>(
             "This share link no longer works: its owner revoked it, or it expired (it ran until "
             + "{expiresAt}). Tell the user to ask the list's owner for a new link; retrying won't help.")
+        .Guide<ImportSourceNotAllowed>(
+            "Todo lists are imported only from https addresses on these hosts: {allowedHosts}. Ask the user "
+            + "for such an address; retrying this one won't help.")
+        .Guide<ImportSourceFailed>(
+            "{url} answered with HTTP {statusCode}, not the checklist. Imports don't follow redirects, so "
+            + "a 3xx means the checklist is elsewhere: ask the user for its final address. For a 5xx, "
+            + "retry later.")
+        .Guide<ImportSourceUnusable>(
+            "{url} isn't a Markdown checklist this server can import: {problem} The format is a '# Title' "
+            + "line, then '- [ ] item' or '- [x] item' lines, as the Api's export writes. "
+            + "Ask the user to fix the file or give another address.")
+        .Guide<ImportSourceTimedOut>(
+            "{url} didn't answer in time. Retry later, or ask the user for another address.")
+        .Guide<Unavailable>(
+            "Something this tool needs can't be reached right now (for import_todo_list, the address's "
+            + "host). Retry later; if it keeps failing, ask the user to check the address.")
         .Guide<UserNotFound>(
             "No user has id {userId}. Call admin_list_users to find the user's id.")
         .Guide<OwnRoleChange>(

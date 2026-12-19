@@ -4,6 +4,7 @@ using Hlibz.Stack.Application.UseCases.TodoLists.CreateTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.DeleteTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoLists;
+using Hlibz.Stack.Application.UseCases.TodoLists.ImportTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.LockTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.RemoveTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.RenameTodoList;
@@ -47,6 +48,14 @@ internal static class TodoListTools
         [Description("The list's title, up to 100 characters."), SingleLine] string title,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(new CreateTodoListCommand(title), cancellationToken)).ValueOrThrow();
+
+    [McpServerTool(Name = "import_todo_list", Title = "Import a todo list", Destructive = false, Idempotent = false, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Creates a todo list from a Markdown checklist at an https address on an allowed host: a '# Title' line, then '- [ ] item' or '- [x] item' lines. The same limits as create_todo_list apply, and a list holds up to 20 items.")]
+    public static async Task<TodoListDetailDto> ImportAsync(
+        IImportTodoListCommandHandler handler,
+        [Description("The checklist's https address.")] string url,
+        CancellationToken cancellationToken = default) =>
+        (await handler.HandleAsync(new ImportTodoListCommand(url), cancellationToken)).ValueOrThrow();
 
     [McpServerTool(Name = "rename_todo_list", Title = "Rename a todo list", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a todo list, to a title none of the owner's other lists has. Give the version get_todo_list returned to rename it only if nobody changed it since.")]
