@@ -2,8 +2,10 @@ using System.Text;
 
 using Hlibz.Stack.Application.Auth;
 using Hlibz.Stack.Application.ReadRepositories;
+using Hlibz.Stack.Application.UseCases.TodoLists.ImportTodoList;
 using Hlibz.Stack.Infrastructure.Auth;
 using Hlibz.Stack.Infrastructure.Database;
+using Hlibz.Stack.Infrastructure.Import;
 using Hlibz.Stack.Infrastructure.Repositories;
 using Hlibz.UseCases;
 
@@ -18,7 +20,7 @@ public static class StackInfrastructureModule
 {
     /// <summary>
     /// Registers the SQLite database (connection string <c>Stack</c>), the repositories the use
-    /// cases load and read through, the use case filter that answers a save whose rows changed
+    /// cases load and read through, the HTTP source imports fetch from (section <c>Import</c>), the use case filter that answers a save whose rows changed
     /// meanwhile with <see cref="Hlibz.Results.ConcurrencyConflict"/>, and
     /// <see cref="IAccessTokenIssuer"/> (section <c>Auth:Jwt</c>, checked at startup). Call it
     /// after <see cref="Application.StackApplicationModule.AddStackApplication"/>, so that filter
@@ -43,13 +45,22 @@ public static class StackInfrastructureModule
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<StackDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITodoListRepository, TodoListRepository>();
+        services.AddScoped<IShareLinkRepository, ShareLinkRepository>();
         services.AddScoped<IUserReadRepository, UserReadRepository>();
         services.AddScoped<ITodoListReadRepository, TodoListReadRepository>();
+        services.AddScoped<IShareLinkReadRepository, ShareLinkReadRepository>();
 
         // A save that found its rows changed (an update or delete matched no row, because someone
         // deleted it meanwhile) is the ambient ConcurrencyConflict. EF Core stays here: the
         // handlers only call IUnitOfWork.SaveChangesAsync.
         services.AddConcurrencyConflictFilter(static exception => exception is DbUpdateConcurrencyException);
+
+        // Imports fetch from the allowed hosts only (Import:AllowedHosts), and never follow a
+        // redirect, which could lead anywhere; the source applies Import:Timeout itself.
+        services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.SectionName);
+        services.AddHttpClient<IChecklistSource, HttpChecklistSource>(HttpChecklistSource.ClientName)
+            .ConfigureHttpClient(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
         services.AddOptions<SeedOptions>().BindConfiguration(SeedOptions.SectionName);
         services.AddOptions<JwtOptions>()

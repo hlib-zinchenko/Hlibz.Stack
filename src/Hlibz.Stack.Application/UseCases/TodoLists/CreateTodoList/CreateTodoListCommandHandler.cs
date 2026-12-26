@@ -17,9 +17,16 @@ internal sealed class CreateTodoListCommandHandler(
             return new TodoListTitleTaken(takenBy);
         }
 
-        if (await lists.CountByOwnerAsync(caller.Id, cancellationToken) >= TodoList.MaxPerOwner)
+        int count = await lists.CountByOwnerAsync(caller.Id, cancellationToken);
+        if (count >= TodoList.MaxPerOwner)
         {
             return new TodoListLimitReached(TodoList.MaxPerOwner);
+        }
+
+        // Below the cap every plan shares, the Free plan's own: another plan would lift it.
+        if (caller.Plan == Plan.Free && count >= TodoList.MaxPerFreeOwner)
+        {
+            return new PlanLimitReached(TodoList.MaxPerFreeOwner);
         }
 
         TodoList list = TodoList.Create(caller.Id, useCase.Title);

@@ -14,6 +14,11 @@ internal sealed class AddTodoItemCommandHandler(TodoListAccess access, IUnitOfWo
             return new TodoListNotFound(useCase.TodoListId);
         }
 
+        if (list.LockedAt is { } lockedAt)
+        {
+            return new TodoListLocked(list.Id, lockedAt);
+        }
+
         if (list.FindItemByTitle(useCase.Item.Title) is { } namesake)
         {
             return new TodoItemTitleTaken(namesake.Id);

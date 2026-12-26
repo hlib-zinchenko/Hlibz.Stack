@@ -39,7 +39,8 @@ commit the changed OpenAPI documents; CI diffs them.
   fail on its own (only validation and authorization, which are ambient) returns `Result<T>`. Bodies that sit beside a route id are their own
   records (`TodoListChanges`). Everything needs a signed-in user unless marked `[Anonymous]`;
   `[AdminOnly]` needs an admin; `AuthorizationFilter` enforces both, reading the role from the
-  database through `ICallerResolver`, and fails with the ambient `Unauthorized`/`Forbidden`. A list
+  database through `ICallerResolver`, and fails with the ambient `Unauthorized`/`Forbidden`. A user's
+  `Plan` (Free: 3 lists, Pro: 10; an admin sets it) is read with the role (`Caller.Plan`). A list
   owner or an admin may manage a list (`Caller.CanManage`); for anyone else it's `TodoListNotFound`
   (`404 stack_1003`). A custom validation attribute lives in `Validation/` and implements
   `IDescribedRule` (`[SingleLine]`: a `pattern` and a sentence), so the OpenAPI documents publish
@@ -54,7 +55,9 @@ commit the changed OpenAPI documents; CI diffs them.
 - **Infrastructure**: `StackDbContext` (SQLite, snake_case, ModelRules, ids through
   `EntityIdConverter<TId>`, `DateTimeOffset` stored as a number so SQLite can sort it),
   `TimestampInterceptor` (created/updated times, and a list's `updated_at` when its items change),
-  repositories, `JwtAccessTokenIssuer`, `StackDatabase.InitializeAsync` (migrate, then seed from
+  repositories, `HttpChecklistSource` (the import's `IChecklistSource`: https on `Import:AllowedHosts`
+  only, no redirects, `Import:Timeout`; an unreachable host is the ambient `Unavailable`),
+  `JwtAccessTokenIssuer`, `StackDatabase.InitializeAsync` (migrate, then seed from
   `Seed:Users` when there are no users). Migrations in `Database/Migrations` (no analyzers).
   `AddStackInfrastructure` registers Hlibz.UseCases' concurrency conflict filter
   (`AddConcurrencyConflictFilter`, after `AddStackApplication`, so it runs inside the
@@ -65,7 +68,8 @@ commit the changed OpenAPI documents; CI diffs them.
   set and `AddResults()` (Hlibz.OpenApi.Results) each error's body, so no `ProducesErrors`. The use case is the body where it can be; route ids plus a body record otherwise;
   list query strings go through a snake_case `ListParameters` subclass. An endpoint that sends
   something other than the use case's value (`ExportTodoListEndpoint`, Markdown) returns `IResult`
-  and declares the use case's error set with `ProducesErrorSet<TError>()`. The `api/auth` group is
+  and declares the use case's error set with `ProducesErrorSet<TError>()`. `api/shared` (a list read through
+  its share link's token) is the one group without `RequireAuthorization()`. The `api/auth` group is
   rate limited (`AuthEndpointGroup.RateLimitPolicy`, `RateLimits:Auth:PermitLimit` a minute per
   address; the tests raise it); `limiter.UseErrorResponses()` (Hlibz.Results.AspNetCore) writes the ambient `RateLimited` with `Retry-After`, and `AddRequestErrorResponses()` + `UseRequestErrorResponses()` answer a body or value that can't be bound with `ValidationFailed` in every environment. Admin groups implement
   `IAdminEndpointGroup` (admin document, signed-in only). Two OpenAPI documents, `stack` and

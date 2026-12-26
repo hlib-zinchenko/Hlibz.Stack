@@ -4,8 +4,11 @@ using Hlibz.Stack.Application.UseCases.TodoLists.CreateTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.DeleteTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.GetTodoLists;
+using Hlibz.Stack.Application.UseCases.TodoLists.ImportTodoList;
+using Hlibz.Stack.Application.UseCases.TodoLists.LockTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.RemoveTodoItem;
 using Hlibz.Stack.Application.UseCases.TodoLists.RenameTodoList;
+using Hlibz.Stack.Application.UseCases.TodoLists.UnlockTodoList;
 using Hlibz.Stack.Application.UseCases.TodoLists.UpdateTodoItem;
 using Hlibz.Stack.Application.Validation;
 
@@ -39,23 +42,48 @@ internal static class TodoListTools
             cancellationToken)).ValueOrThrow();
 
     [McpServerTool(Name = "create_todo_list", Title = "Create a todo list", Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates an empty todo list for you. Your lists' titles differ (ignoring case), and you may have up to 10 lists.")]
+    [Description("Creates an empty todo list for you. Your lists' titles differ (ignoring case), and you may have up to 3 lists on the Free plan, 10 on the Pro plan.")]
     public static async Task<TodoListDetailDto> CreateAsync(
         ICreateTodoListCommandHandler handler,
         [Description("The list's title, up to 100 characters."), SingleLine] string title,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(new CreateTodoListCommand(title), cancellationToken)).ValueOrThrow();
 
+    [McpServerTool(Name = "import_todo_list", Title = "Import a todo list", Destructive = false, Idempotent = false, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Creates a todo list from a Markdown checklist at an https address on an allowed host: a '# Title' line, then '- [ ] item' or '- [x] item' lines. The same limits as create_todo_list apply, and a list holds up to 20 items.")]
+    public static async Task<TodoListDetailDto> ImportAsync(
+        IImportTodoListCommandHandler handler,
+        [Description("The checklist's https address.")] string url,
+        CancellationToken cancellationToken = default) =>
+        (await handler.HandleAsync(new ImportTodoListCommand(url), cancellationToken)).ValueOrThrow();
+
     [McpServerTool(Name = "rename_todo_list", Title = "Rename a todo list", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Renames a todo list, to a title none of the owner's other lists has.")]
+    [Description("Renames a todo list, to a title none of the owner's other lists has. Give the version get_todo_list returned to rename it only if nobody changed it since.")]
     public static async Task<TodoListDetailDto> RenameAsync(
         IRenameTodoListCommandHandler handler,
         [Description("The list's id.")] Guid todoListId,
         [Description("The new title, up to 100 characters."), SingleLine] string title,
+        [Description("The list's version from get_todo_list; leave it out to rename whatever changed since.")] string? expectedVersion = null,
         CancellationToken cancellationToken = default) =>
         (await handler.HandleAsync(
-            new RenameTodoListCommand(TodoListId.From(todoListId), new TodoListChanges(title)),
+            new RenameTodoListCommand(TodoListId.From(todoListId), new TodoListChanges(title), expectedVersion),
             cancellationToken)).ValueOrThrow();
+
+    [McpServerTool(Name = "lock_todo_list", Title = "Lock a todo list", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Locks a todo list: renaming it, deleting it and changing its items fail until it's unlocked. Reading and sharing it still work.")]
+    public static async Task<TodoListDetailDto> LockAsync(
+        ILockTodoListCommandHandler handler,
+        [Description("The list's id.")] Guid todoListId,
+        CancellationToken cancellationToken = default) =>
+        (await handler.HandleAsync(new LockTodoListCommand(TodoListId.From(todoListId)), cancellationToken)).ValueOrThrow();
+
+    [McpServerTool(Name = "unlock_todo_list", Title = "Unlock a todo list", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Unlocks a todo list, so it can change again.")]
+    public static async Task<TodoListDetailDto> UnlockAsync(
+        IUnlockTodoListCommandHandler handler,
+        [Description("The list's id.")] Guid todoListId,
+        CancellationToken cancellationToken = default) =>
+        (await handler.HandleAsync(new UnlockTodoListCommand(TodoListId.From(todoListId)), cancellationToken)).ValueOrThrow();
 
     [McpServerTool(Name = "delete_todo_list", Title = "Delete a todo list", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Deletes a todo list with all its items. It can't be undone.")]

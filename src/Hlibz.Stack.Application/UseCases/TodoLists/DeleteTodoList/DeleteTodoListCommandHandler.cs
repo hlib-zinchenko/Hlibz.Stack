@@ -14,6 +14,11 @@ internal sealed class DeleteTodoListCommandHandler(
             return new TodoListNotFound(useCase.Id);
         }
 
+        if (list.LockedAt is { } lockedAt)
+        {
+            return new TodoListLocked(list.Id, lockedAt);
+        }
+
         lists.Remove(list);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;

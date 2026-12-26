@@ -167,6 +167,277 @@
         }
       }
     },
+    "/api/todo-lists/{id}/share-links": {
+      "post": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Shares a todo list.",
+        "description": "Makes a link anyone may read the todo list through, without signing in, for 1 to 30 days: `GET api/shared/{token}`. Whoever has the token may read the list.",
+        "operationId": "CreateShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewShareLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Lists a todo list's share links.",
+        "description": "Lists a todo list's share links, newest first, revoked and expired ones too.",
+        "operationId": "GetShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShareLinkDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/todo-lists/{id}/share-links/{shareLinkId}": {
+      "delete": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Revokes a share link.",
+        "description": "Stops a share link working, for good: reading through it is then `410`.",
+        "operationId": "RevokeShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shareLinkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShareLinkNotFoundErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1003": "#/components/schemas/TodoListNotFoundErrorResponse",
+                      "stack_1012": "#/components/schemas/ShareLinkNotFoundErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/todo-lists/{id}/items": {
       "post": {
         "tags": [
@@ -265,6 +536,16 @@
               }
             }
           },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request didn't pass validation.",
             "content": {
@@ -318,6 +599,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanLimitReachedErrorResponse"
                 }
               }
             }
@@ -548,6 +839,16 @@
               }
             }
           },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "409": {
             "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
             "content": {
@@ -570,7 +871,7 @@
           "Todo lists"
         ],
         "summary": "Gets a todo list.",
-        "description": "Gets a todo list with its items.",
+        "description": "Gets a todo list with its items, and its version as the `ETag`: send it back as `If-Match` to rename the list only if nobody changed it since.",
         "operationId": "GetTodoList",
         "parameters": [
           {
@@ -646,7 +947,7 @@
           "Todo lists"
         ],
         "summary": "Renames a todo list.",
-        "description": "Renames a todo list.",
+        "description": "Renames a todo list. With `If-Match` (the `ETag` of `GET api/todo-lists/{id}`), only if the list is still at that version: `412` when someone changed it since.",
         "operationId": "RenameTodoList",
         "parameters": [
           {
@@ -656,6 +957,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -734,6 +1042,26 @@
               }
             }
           },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListVersionMismatchErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request didn't pass validation.",
             "content": {
@@ -779,6 +1107,317 @@
                 "schema": {
                   "type": "string",
                   "format": "byte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/todo-lists/import": {
+      "post": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Imports a todo list from a Markdown checklist.",
+        "description": "Creates a todo list from a Markdown checklist at an https address on an allowed host, in the format the export writes. The source's failures are the dependency statuses: an HTTP error or something that isn't a checklist is `502`, no answer in time `504`, a host that can't be reached `503`.",
+        "operationId": "ImportTodoList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportTodoListCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportSourceNotAllowedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1017": "#/components/schemas/ImportSourceNotAllowedErrorResponse",
+                      "validation_failed": "#/components/schemas/ValidationFailedErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanLimitReachedErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TodoListTitleTakenErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TodoListLimitReachedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TodoListFullErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConcurrencyConflictErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1007": "#/components/schemas/TodoListTitleTakenErrorResponse",
+                      "stack_1008": "#/components/schemas/TodoListLimitReachedErrorResponse",
+                      "stack_1009": "#/components/schemas/TodoListFullErrorResponse",
+                      "concurrency_conflict": "#/components/schemas/ConcurrencyConflictErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportSourceFailedErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImportSourceUnusableErrorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "stack_1018": "#/components/schemas/ImportSourceFailedErrorResponse",
+                      "stack_1019": "#/components/schemas/ImportSourceUnusableErrorResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSourceTimedOutErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/todo-lists/{id}/lock": {
+      "put": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Locks a todo list.",
+        "description": "Locks a todo list: renaming it, deleting it and changing its items are `423` until it's unlocked. Reading, sharing and exporting it still work.",
+        "operationId": "LockTodoList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Todo lists"
+        ],
+        "summary": "Unlocks a todo list.",
+        "description": "Unlocks a todo list, so it can change again.",
+        "operationId": "UnlockTodoList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListDetailDto"
                 }
               }
             }
@@ -903,6 +1542,16 @@
                       "stack_1004": "#/components/schemas/TodoItemNotFoundErrorResponse"
                     }
                   }
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
                 }
               }
             }
@@ -1040,6 +1689,16 @@
               }
             }
           },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoListLockedErrorResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request didn't pass validation.",
             "content": {
@@ -1056,6 +1715,78 @@
             "Bearer": [ ]
           }
         ]
+      }
+    },
+    "/api/shared/{token}": {
+      "get": {
+        "tags": [
+          "Shared"
+        ],
+        "summary": "Reads a shared todo list.",
+        "description": "Reads a todo list through a share link, signed in or not. An unknown token is `404`; a link that expired or was revoked is `410`, since asking again won't help.",
+        "operationId": "GetSharedTodoList",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTodoListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTodoListNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkGoneErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request didn't pass validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The data was changed by someone else. Please reload and retry. (`concurrency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/users/me": {
@@ -1243,6 +1974,200 @@
         },
         "description": "The body of every error response (400, 401, 403, 404, 409, 429, ...)."
       },
+      "ImportSourceFailed": {
+        "required": [
+          "url",
+          "status_code"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The HTTP status code it answered with.",
+            "format": "int32"
+          }
+        },
+        "description": "The address answered, but with an HTTP error or a redirect (which imports don't follow) rather than the checklist."
+      },
+      "ImportSourceFailedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1018"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceFailed"
+              }
+            }
+          }
+        ],
+        "description": "The import source answered with an error."
+      },
+      "ImportSourceNotAllowed": {
+        "required": [
+          "url",
+          "allowed_hosts"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hosts imports may come from."
+          }
+        },
+        "description": "The address isn't one imports may come from: only https, on the allowed hosts, so the server never fetches from just anywhere (its own network, say) on a caller's behalf."
+      },
+      "ImportSourceNotAllowedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1017"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceNotAllowed"
+              }
+            }
+          }
+        ],
+        "description": "Todo lists are imported only from https addresses on the allowed hosts."
+      },
+      "ImportSourceTimedOut": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          }
+        },
+        "description": "The address didn't answer in time."
+      },
+      "ImportSourceTimedOutErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1020"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceTimedOut"
+              }
+            }
+          }
+        ],
+        "description": "The import source didn't answer in time."
+      },
+      "ImportSourceUnusable": {
+        "required": [
+          "url",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The address."
+          },
+          "problem": {
+            "type": "string",
+            "description": "What's wrong with it."
+          }
+        },
+        "description": "The address answered with something that isn't a Markdown checklist a todo list can hold."
+      },
+      "ImportSourceUnusableErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1019"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ImportSourceUnusable"
+              }
+            }
+          }
+        ],
+        "description": "The import source sent something that isn't a Markdown checklist."
+      },
+      "ImportTodoListCommand": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "The checklist's address: https, on one of the hosts imports are allowed from.",
+            "format": "uri"
+          }
+        },
+        "description": "Creates a todo list for the signed-in user from a Markdown checklist at an address: a `# Title` line, then `- [ ] item` or `- [x] item` lines, as the export writes."
+      },
       "InvalidCredentialsErrorResponse": {
         "allOf": [
           {
@@ -1282,6 +2207,26 @@
           }
         },
         "description": "Signs a user in, for an access token."
+      },
+      "NewShareLink": {
+        "required": [
+          "expires_in_days"
+        ],
+        "type": "object",
+        "properties": {
+          "expires_in_days": {
+            "maximum": 30,
+            "minimum": 1,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Days from now, 1 to 30.",
+            "format": "int32"
+          }
+        },
+        "description": "How long a new share link works."
       },
       "NewTodoItem": {
         "required": [
@@ -1375,6 +2320,61 @@
         },
         "description": "Where a page sits in the whole list."
       },
+      "Plan": {
+        "enum": [
+          "Free",
+          "Pro"
+        ],
+        "description": "What a user's account includes. There's no billing here: an admin sets it.",
+        "x-enumDescriptions": {
+          "Free": "Up to TodoList.MaxPerFreeOwner todo lists.",
+          "Pro": "Up to TodoList.MaxPerOwner todo lists."
+        }
+      },
+      "PlanLimitReached": {
+        "required": [
+          "max_todo_lists"
+        ],
+        "type": "object",
+        "properties": {
+          "max_todo_lists": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many todo lists the Free plan allows.",
+            "format": "int32"
+          }
+        },
+        "description": "The user has as many todo lists as the Free plan allows: the Pro plan allows more (an admin changes it), or delete one first."
+      },
+      "PlanLimitReachedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1011"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/PlanLimitReached"
+              }
+            }
+          }
+        ],
+        "description": "The user's plan allows no more todo lists."
+      },
       "RegisterUserCommand": {
         "required": [
           "email",
@@ -1412,6 +2412,192 @@
           "User": "Manages their own todo lists.",
           "Admin": "Manages every user's todo lists, and users' roles."
         }
+      },
+      "SharedTodoListDto": {
+        "required": [
+          "title",
+          "items",
+          "expires_at"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The list's title."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodoItemDto"
+            },
+            "description": "The items, in their order on the list."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "A todo list read through a share link: its title and items, not who owns it."
+      },
+      "SharedTodoListNotFoundErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1013"
+                ],
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "No todo list is shared with this token."
+      },
+      "ShareLinkDto": {
+        "required": [
+          "id",
+          "todo_list_id",
+          "token",
+          "created_at",
+          "expires_at",
+          "revoked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The link's id.",
+            "$ref": "#/components/schemas/ShareLinkId"
+          },
+          "todo_list_id": {
+            "description": "The list the link shows.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token: read the list with `GET api/shared/{token}`. Whoever has it may read the list."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the link was made.",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the link was revoked; `null` while it wasn't.",
+            "format": "date-time"
+          }
+        },
+        "description": "A link anyone may read a todo list through, without signing in."
+      },
+      "ShareLinkGone": {
+        "required": [
+          "expires_at",
+          "revoked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "description": "When the link stopped, or would have stopped, working.",
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the owner revoked it; `null` when it expired.",
+            "format": "date-time"
+          }
+        },
+        "description": "The share link worked once and won't again: it expired, or its owner revoked it. Unlike an unknown token, asking again won't help; the owner can make a new link."
+      },
+      "ShareLinkGoneErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1014"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ShareLinkGone"
+              }
+            }
+          }
+        ],
+        "description": "The share link expired or was revoked."
+      },
+      "ShareLinkId": {
+        "type": "string",
+        "description": "The id of a todo list's share link.",
+        "format": "uuid"
+      },
+      "ShareLinkNotFound": {
+        "required": [
+          "share_link_id"
+        ],
+        "type": "object",
+        "properties": {
+          "share_link_id": {
+            "description": "The link's id.",
+            "$ref": "#/components/schemas/ShareLinkId"
+          }
+        },
+        "description": "The todo list has no share link with the id."
+      },
+      "ShareLinkNotFoundErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1012"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/ShareLinkNotFound"
+              }
+            }
+          }
+        ],
+        "description": "The todo list has no share link with this id."
       },
       "TodoItemChanges": {
         "type": "object",
@@ -1591,6 +2777,8 @@
           "title",
           "created_at",
           "updated_at",
+          "version",
+          "locked_at",
           "items"
         ],
         "type": "object",
@@ -1618,6 +2806,18 @@
               "string"
             ],
             "description": "When the list or its items last changed, if ever.",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "description": "The list's version, also sent as its `ETag`: it changes whenever the list or its items do. Send it back as `If-Match` to rename the list only if nobody changed it since."
+          },
+          "locked_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the list was locked; `null` while it can change.",
             "format": "date-time"
           },
           "items": {
@@ -1753,7 +2953,7 @@
             "format": "int32"
           }
         },
-        "description": "The user has as many todo lists as they may: delete one first."
+        "description": "The user has as many todo lists as any plan allows: delete one first."
       },
       "TodoListLimitReachedErrorResponse": {
         "allOf": [
@@ -1780,6 +2980,51 @@
           }
         ],
         "description": "The user has as many todo lists as they may."
+      },
+      "TodoListLocked": {
+        "required": [
+          "todo_list_id",
+          "locked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "todo_list_id": {
+            "description": "The list's id.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "locked_at": {
+            "type": "string",
+            "description": "When it was locked.",
+            "format": "date-time"
+          }
+        },
+        "description": "The todo list is locked, so nothing on it changes: unlock it first (its owner or an admin), then retry. Reading it, sharing it and exporting it still work."
+      },
+      "TodoListLockedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1016"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/TodoListLocked"
+              }
+            }
+          }
+        ],
+        "description": "The todo list is locked."
       },
       "TodoListNotFound": {
         "required": [
@@ -1859,6 +3104,50 @@
         ],
         "description": "The owner already has a todo list with this title."
       },
+      "TodoListVersionMismatch": {
+        "required": [
+          "todo_list_id",
+          "current_version"
+        ],
+        "type": "object",
+        "properties": {
+          "todo_list_id": {
+            "description": "The list's id.",
+            "$ref": "#/components/schemas/TodoListId"
+          },
+          "current_version": {
+            "type": "string",
+            "description": "The list's version now."
+          }
+        },
+        "description": "The todo list changed since the version the caller gave (`If-Match`): get it again, check the change still makes sense, and retry with its current version."
+      },
+      "TodoListVersionMismatchErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "details"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "stack_1015"
+                ],
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/TodoListVersionMismatch"
+              }
+            }
+          }
+        ],
+        "description": "The todo list changed since the version the caller has."
+      },
       "UnauthorizedErrorResponse": {
         "allOf": [
           {
@@ -1887,6 +3176,7 @@
           "email",
           "name",
           "role",
+          "plan",
           "created_at"
         ],
         "type": "object",
@@ -1906,6 +3196,10 @@
           "role": {
             "description": "What the user may do.",
             "$ref": "#/components/schemas/Role"
+          },
+          "plan": {
+            "description": "What the user's account includes.",
+            "$ref": "#/components/schemas/Plan"
           },
           "created_at": {
             "type": "string",
@@ -1958,6 +3252,29 @@
           }
         ],
         "description": "There's no user with this id."
+      },
+      "ValidationFailedErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "required": [
+              "code",
+              "validation_errors"
+            ],
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "validation_failed"
+                ],
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "Validation failed. Please check the validation errors."
       }
     },
     "securitySchemes": {
@@ -1972,6 +3289,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "Shared"
     },
     {
       "name": "Todo lists"

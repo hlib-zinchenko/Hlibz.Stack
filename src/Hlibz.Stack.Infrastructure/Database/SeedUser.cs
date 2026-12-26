@@ -14,4 +14,7 @@ public sealed class SeedUser
 
     /// <summary>Gets or sets the role.</summary>
     public Role Role { get; set; }
+
+    /// <summary>Gets or sets the plan.</summary>
+    public Plan Plan { get; set; }
 }

@@ -16,6 +16,11 @@ internal sealed class UpdateTodoItemCommandHandler(
             return new TodoListNotFound(useCase.TodoListId);
         }
 
+        if (list.LockedAt is { } lockedAt)
+        {
+            return new TodoListLocked(list.Id, lockedAt);
+        }
+
         if (list.FindItem(useCase.ItemId) is not { } item)
         {
             return new TodoItemNotFound(useCase.ItemId);

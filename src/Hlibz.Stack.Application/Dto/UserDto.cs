@@ -20,6 +20,9 @@ public sealed class UserDto
     [Sortable]
     public required Role Role { get; init; }
 
+    /// <summary>Gets what the user's account includes.</summary>
+    public required Plan Plan { get; init; }
+
     /// <summary>Gets when the user signed up.</summary>
     [Sortable(DefaultDirection = ListSortDirection.Descending)]
     public required DateTimeOffset CreatedAt { get; init; }
@@ -30,6 +33,7 @@ public sealed class UserDto
         Email = user.Email,
         Name = user.Name,
         Role = user.Role,
+        Plan = user.Plan,
         CreatedAt = user.CreatedAt,
     };
 }

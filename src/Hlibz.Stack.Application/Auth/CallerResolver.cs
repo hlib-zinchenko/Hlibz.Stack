@@ -1,8 +1,8 @@
 namespace Hlibz.Stack.Application.Auth;
 
 /// <summary>
-/// Reads the caller's role from the database rather than from the token, so a role change applies
-/// to the next request.
+/// Reads the caller's role and plan from the database rather than from the token, so a change
+/// applies to the next request.
 /// </summary>
 /// <param name="currentUser">Who the host says is calling.</param>
 /// <param name="users">Loads the caller.</param>
@@ -21,6 +21,6 @@ internal sealed class CallerResolver(ICurrentUser currentUser, IUserRepository u
 
     private async Task<Caller?> LoadAsync(CancellationToken cancellationToken) =>
         currentUser.Id is { } id && await users.GetByIdAsync(id, cancellationToken) is { } user
-            ? new Caller(user.Id, user.Role)
+            ? new Caller(user.Id, user.Role, user.Plan)
             : null;
 }

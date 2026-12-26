@@ -11,6 +11,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.Name).HasMaxLength(User.NameMaxLength);
         builder.Property(user => user.PasswordHash).HasMaxLength(User.PasswordHashMaxLength);
         builder.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.Plan).HasConversion<string>().HasMaxLength(20);
         builder.HasIndex(user => user.Email).IsUnique();
     }
 }
