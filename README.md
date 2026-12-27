@@ -36,7 +36,7 @@ Hlibz.Stack.Mcp             MCP: the same use cases as tools, a docs page      h
 
 Requires the .NET 11 SDK; the Hlibz packages come from nuget.org (the .NET 11 majors:
 Hlibz.Results 3 with Hlibz.Results.Mcp, Hlibz.UseCases 2, Hlibz.OpenApi 2,
-Hlibz.MinimalApi.Endpoints 2; Hlibz.McpDocs.AspNetCore 0.3 and Hlibz.XmlDocs 1). Each host migrates the SQLite database (`.data/stack.db`, shared by
+Hlibz.MinimalApi.Endpoints 2; Hlibz.McpDocs.AspNetCore 0.4 and Hlibz.XmlDocs 1). Each host migrates the SQLite database (`.data/stack.db`, shared by
 both) when it starts, and seeds two users in Development:
 
 | Email | Password | Role | Plan |
