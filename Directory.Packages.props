@@ -22,8 +22,8 @@
     <PackageVersion Include="Hlibz.Results.AspNetCore" Version="3.2.0" />
     <PackageVersion Include="Hlibz.Results.Mcp" Version="3.2.0" />
     <PackageVersion Include="Hlibz.TypeRules.Analyzers" Version="1.0.0" />
-    <PackageVersion Include="Hlibz.UseCases" Version="2.1.0" />
-    <PackageVersion Include="Hlibz.UseCases.Mcp" Version="2.1.0" />
+    <PackageVersion Include="Hlibz.UseCases" Version="2.1.1" />
+    <PackageVersion Include="Hlibz.UseCases.Mcp" Version="2.1.1" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
